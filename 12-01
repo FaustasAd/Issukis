@@ -1,1 +1,10 @@
-
+12-01
+Gavus istorija, kimbame i darbus ir pradedame dirbti su Claude. Pirmas zaidimo variantas labai paprastas, bet su laiku sugalvojau ir pridejau dalyku kurie pagyvina zaidima, aisku dabartineje bukleje jis nera pats tobuliausias, bet begant laikui tikrai sugebesiu daug ka prideti
+Meniu: pradinis langas su „Pradėti žaidimą“ ir „Nustatymai“. Nustatymuose galima reguliuoti muzikos ir efektų garsą ir rinktis iš 3 spalvų temų.
+Elfo kūrimas: vardą galima pasirinkti iš sąrašo arba įrašyti savo. Taip pat galima pasirinkti kepurės, šaliko, odos ir plaukų spalvas bei daiktą.
+Žemėlapis: jame yra 9 salos. Paspaudus salą, matyti jos aprašymas, surinktos šukės ir mygtukas „Keliauti į salą“.
+Iššūkiai: kiekviena sala turi savo mechaniką. Tai slydimas ledu, tamsus miškas su žibintu, griūvantys tiltai, sniego kamuolių stumdymas ir šviečiančių vartų galvosūkis. Trijose salose yra požemiai su antru iššūkiu.
+Užuominos: trijose salose šukių nėra, bet jose rasi laiškus su užuominomis, kur kitose salose ieškoti paslėptų šukių.
+Siužetas: žaidimo pradžioje ir pabaigoje Žaidėjas ir Grinčas kalbasi tarpusavyje. Kiekviena šukė atskleidžia dalį praeities. Pabaigoje šukes sudedi į kalėdinę kojinę ir ją papurtai. Tada susijungusi žvaigždė atskleidžia, ką Kalėdų Senelis padarė prieš 50 metų.
+Šilumos mechanika: saloje elfas pamažu šąla, o rastos šukės jį sušildo.
+Patobulinimai: padidinau šriftą, perdėliojau tekstų lenteles, kad neuždengtų žaidimo, pagražinau grafiką, suderinau lygių sunkumą ir patikrinau, kad visus lygius įmanoma įveikti.
