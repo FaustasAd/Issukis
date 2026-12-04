@@ -1,0 +1,2127 @@
+<title>Pavogta žvaigždė</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: naktinė „žemėlapio knygelė“ — viršuje laikrodis ir šukių juosta, po ja salų žemėlapis arba lygio drobė. Viena tamsi tema sąmoningai, su 3 spalvų variantais. */
+:root{
+  --night:#0a1022; --night-2:#111a34; --panel:#16203e; --line:#2b3b68;
+  --snow:#eaf1ff; --muted:#a3b2d8; --gold:#ffcf5a; --gold-2:#ffb52e;
+  --aurora:#62e6c4; --moss:#93c04c; --danger:#ff8a7a; --santa:#ff9d8a;
+  --display:'Bitter', Georgia, 'Times New Roman', serif;
+  --body:'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --italic:'Nunito', 'Segoe UI', system-ui, sans-serif;
+  color-scheme:dark;
+}
+:root[data-palette="pasvaiste"]{--night:#06191b;--night-2:#0b2427;--panel:#0f2e2f;--line:#1f4c4a;--snow:#e6fbf6;--muted:#9cc8c0;--gold:#7ff0c8;--gold-2:#3fd6a8;--aurora:#b99bff}
+:root[data-palette="spanguole"]{--night:#180a0f;--night-2:#240f18;--panel:#2c141e;--line:#512838;--snow:#fff0f2;--muted:#d6a8b4;--gold:#ffd27a;--gold-2:#ffb347;--aurora:#ff6b7d}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background:var(--night);color:var(--snow);font-family:var(--body);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--aurora);outline-offset:2px}
+#app{max-width:1440px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 28px;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--display);font-weight:800;text-wrap:balance;margin:0;letter-spacing:.01em}
+
+/* HUD */
+.hud{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;padding:10px 14px;background:var(--night-2);border:1px solid var(--line);border-radius:10px}
+.hud .brand{font-family:var(--display);font-size:1.15rem;color:var(--gold)}
+.clock{display:flex;align-items:center;gap:8px;min-width:0}
+.clock > div{display:flex;flex-direction:column}
+.therm{width:12px;height:30px;border-radius:6px;background:linear-gradient(0deg,#ff6b4a,#ffcf5a);box-shadow:0 0 8px rgba(255,120,60,.5)}
+.clock.late .therm{background:linear-gradient(0deg,#7fc8ff,#dff3ff);box-shadow:0 0 8px rgba(120,200,255,.6)}
+.clock b{font-variant-numeric:tabular-nums;font-size:1.3rem;letter-spacing:.03em}
+.clock small{color:var(--muted);font-size:.8rem}
+.clock.late b{color:var(--danger)}
+.who-me{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.9rem}
+.who-me canvas{width:34px;height:34px;border-radius:50%;background:var(--panel);border:1px solid var(--line)}
+.count{margin-left:auto;font-family:var(--display);font-weight:800;font-size:1.35rem;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:2px 14px}
+.count .ico,#shard .sh-count .ico{filter:drop-shadow(0 0 5px rgba(255,190,60,.8));vertical-align:-3px}
+.bar{flex-basis:100%;height:4px;background:#1e2a50;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6b4a,var(--gold));width:100%;transition:width .3s}
+.bar i.cold{background:linear-gradient(90deg,#7fc8ff,#dff3ff)}
+
+/* Bendri */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.btn{background:var(--gold);color:#241a00;border:0;border-radius:8px;padding:10px 18px;font-weight:700}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--snow);border:1px solid var(--line);font-weight:500}
+.btn.ghost:hover{border-color:var(--aurora)}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.btn-back{background:transparent;border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--snow)}
+.btn-back:hover{border-color:var(--gold)}
+.controls{color:var(--muted);font-size:.92rem;margin:0}
+kbd{font-family:inherit;background:#22305c;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:.85em}
+
+/* Pradinis langas */
+#scr-title{position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);min-height:calc(100vh - 48px);min-height:calc(100dvh - 48px);background:var(--night)}
+#scr-title canvas{position:absolute;inset:0;width:100%;height:100%}
+.title-inner{position:relative;display:flex;flex-direction:column;align-items:center;padding:24px 16px;text-align:center}
+.title-inner > div:first-child{margin-top:clamp(60px,24vh,260px)}
+.title-inner h1{font-size:clamp(2.6rem,9vw,5.2rem);color:var(--gold);line-height:1;text-shadow:0 0 30px rgba(0,0,0,.6)}
+.title-inner .sub{margin:10px 0 0;color:var(--muted);font-size:1.05rem}
+.menu{margin-top:clamp(36px,10vh,110px);display:grid;gap:10px;width:min(240px,100%)}
+.menu .btn{padding:9px 14px;font-size:.98rem}
+
+/* Nustatymai */
+#scr-settings{max-width:560px;width:100%;margin:0 auto;display:grid;gap:18px}
+#scr-settings h1,#scr-create h1{font-size:2rem;color:var(--gold)}
+.set-row{display:grid;gap:6px}
+.set-row label.t,.set-row legend{font-weight:700}
+.set-row input[type=range]{width:100%;accent-color:var(--gold)}
+.set-row output{color:var(--muted);font-variant-numeric:tabular-nums}
+fieldset.set-row{border:0;padding:0;margin:0;min-width:0}
+.pal{display:flex;gap:10px;flex-wrap:wrap}
+.pal label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:500}
+.pal label:has(input:checked){border-color:var(--gold)}
+.pal .sw{width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.3)}
+
+/* Elfo kūrimas */
+#scr-create{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:start}
+.preview{display:grid;gap:10px;justify-items:center;position:sticky;top:12px}
+.preview canvas{width:100%;max-width:300px;aspect-ratio:1;border-radius:14px;background:radial-gradient(circle at 50% 40%,#1e2c58,#0a1022);border:1px solid var(--line)}
+.preview .nm{font-family:var(--display);font-size:1.5rem;color:var(--gold)}
+.create-form{display:grid;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:5px 12px;font-size:.95rem}
+.chip[aria-pressed="true"]{border-color:var(--gold);background:rgba(255,207,90,.12);color:var(--gold)}
+.txt-in{background:var(--night);border:1px solid var(--line);border-radius:8px;padding:9px 12px;color:var(--snow);font:inherit;width:100%;max-width:320px}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatch{width:34px;height:34px;border-radius:50%;border:2px solid transparent;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25)}
+.swatch[aria-pressed="true"]{border-color:var(--snow);transform:scale(1.08)}
+.opt-btn{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 12px}
+.opt-btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
+.form-err{color:var(--danger);font-size:.9rem;margin:0}
+
+/* Salų žemėlapis */
+#scr-hub{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:14px;align-items:start}
+.mapcol{order:2;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.mapwrap{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;max-width:100%;background:#0b1430}
+.mapwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);background:rgba(10,16,34,.85);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 8px;display:flex;align-items:center;gap:6px;font-size:.82rem;white-space:nowrap}
+.node .dot{width:12px;height:12px;border-radius:50%;background:var(--aurora);box-shadow:0 0 8px var(--aurora)}
+.node.done .dot{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.node.locked .dot{background:#56607e;box-shadow:none}
+.node.sel{border-color:var(--gold);background:rgba(30,40,80,.95)}
+.node.final .dot{background:#ff6b7d;box-shadow:0 0 10px #ff6b7d}
+.side{display:grid;gap:14px;min-width:0;order:1}
+.loc h2{font-size:1.4rem}
+.loc .meta{color:var(--muted);font-size:.9rem;margin:4px 0 10px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.loc p{margin:0 0 12px}
+.loc .parts{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:4px;font-size:.92rem}
+.loc .parts li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:4px}
+.loc .parts b{font-variant-numeric:tabular-nums}
+.loc .empty{color:var(--muted)}
+.journal h3{font-size:1.05rem;margin-bottom:8px;color:var(--gold)}
+.journal ol{margin:0;padding-left:1.3em;display:grid;gap:6px;max-height:220px;overflow:auto;font-size:.93rem}
+.journal .empty{color:var(--muted);font-size:.92rem;margin:0}
+.letters{display:grid;gap:6px}
+.letters details{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.93rem}
+.letters summary{cursor:pointer;font-weight:700}
+.letters p{margin:6px 0 0}.letters .sig{color:var(--muted);font-style:italic}
+
+/* Lygis */
+#scr-level,#scr-kojine{display:grid;grid-template-columns:minmax(240px,330px) minmax(0,720px) minmax(240px,330px);grid-template-areas:"left main right";gap:18px 48px;justify-content:center;align-items:center}
+.lvl-main{grid-area:main;display:grid;gap:10px;justify-items:center;min-width:0;width:100%}
+.slot{min-width:0}
+.slot-left{grid-area:left}.slot-right{grid-area:right}
+@media (max-width:1180px){#scr-level,#scr-kojine{grid-template-columns:minmax(220px,300px) minmax(0,720px);grid-template-areas:"left main" "right main";align-items:start}.slot-left{align-self:end}.slot-right{align-self:start}}
+@media (max-width:760px){#scr-level,#scr-kojine{grid-template-columns:minmax(0,1fr);grid-template-areas:"left" "main" "right"}}
+.lvl-head{width:100%;max-width:720px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.lvl-head h2{font-size:1.3rem}
+.lvl-head .here{color:var(--muted);font-variant-numeric:tabular-nums}
+.lvl-head .sp{flex:1}
+.lvl-head .btn{padding:6px 12px;font-size:.88rem}
+.stage{position:relative;width:100%;max-width:720px}
+.stage canvas{display:block;width:100%;aspect-ratio:720/528;border-radius:10px;border:1px solid var(--line);background:#000;touch-action:none}
+.toast{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:rgba(10,16,34,.92);border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-size:.95rem;pointer-events:none;max-width:90%;text-align:center}
+.toast.bad{border-color:var(--danger);color:#ffd2cb}.toast.slow{border-color:#9ab8ec;color:#dfeaff}
+.toast.good{border-color:var(--gold);color:#fff1c8}
+.hint{color:var(--muted);font-size:.9rem;max-width:720px;text-align:center;margin:0}
+.dpad{display:none;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,50px);gap:6px}
+.dpad button{background:#1b2650;border:1px solid var(--line);border-radius:10px;font-size:1.3rem}
+.dpad .u{grid-column:2}.dpad .l{grid-column:1;grid-row:2}.dpad .d{grid-column:2;grid-row:2}.dpad .r{grid-column:3;grid-row:2}
+@media (pointer:coarse){.dpad{display:grid}}
+
+/* Kojinės sala */
+#scr-kojine .stage canvas{aspect-ratio:720/480}
+.koj-acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+
+/* Šukės / laiško lentelė (dešinėje nuo žaidimo lauko) */
+#shard{background:var(--panel);border:1px solid var(--gold);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45);display:grid;gap:10px;padding:16px 18px;animation:slidein .25s ease-out}
+@keyframes slidein{from{transform:translateX(20px);opacity:.3}to{transform:none;opacity:1}}
+#shard.letter{border-color:#d9c9a8;background:linear-gradient(180deg,#2a2418,#1f1a12);}
+#shard.letter h3{color:#f1dfb5}
+#shard.letter .desc{font-size:1.02rem;line-height:1.6}
+#shard .kick{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#shard .head{display:flex;gap:12px;align-items:center}
+#shard canvas{width:56px;height:56px;flex:none}
+#shard h3{font-size:1.35rem;color:var(--gold)}
+#shard .where{color:var(--muted);font-size:.88rem;margin:2px 0 0}
+#shard .desc{margin:0}
+#shard .glimpse{margin:0;padding-top:10px;border-top:1px dashed var(--line);color:var(--snow)}
+#shard .glimpse small{display:block;font-family:var(--body);font-style:normal;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+#shard .sh-count{font-family:var(--display);font-weight:800;font-size:1.6rem;font-variant-numeric:tabular-nums}
+#shard .sh-count .ico{width:22px;height:27px}
+#shard .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+
+/* Monologai (prie žemėlapio arba kairėje nuo žaidimo lauko) */
+#dialog{width:100%}
+#dialog .box{width:100%;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:grid;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.4);animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(10px);opacity:.4}to{transform:none;opacity:1}}
+.who-row{display:flex;align-items:center;gap:10px}
+.who-row canvas{width:52px;height:52px;border-radius:10px;background:var(--night);border:1px solid var(--line);flex:none}
+.who-tag{font-family:var(--display);font-size:1.05rem;border:1px solid currentColor;border-radius:8px;padding:3px 12px;color:var(--gold)}
+#dialog .box.player{border-color:var(--gold)}
+#dialog .box.grinch{border-color:var(--moss)}
+#dialog .box.grinch .who-row{flex-direction:row-reverse}
+#dialog .box.grinch .who-tag{color:var(--moss)}
+#dialog .box.grinch .txt{text-align:right}
+#dialog .box.santa .who-row{flex-direction:row-reverse}
+#dialog .box.santa .who-tag{color:var(--santa)}
+#dialog .box.santa .txt{text-align:right}
+#dialog .box.narrator .who-tag{color:var(--muted);border-color:transparent;padding-left:0}
+#dialog .box.narrator .txt{color:var(--snow)}
+#dialog .txt{margin:0;font-size:1.06rem;line-height:1.6}
+#dialog .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#dialog .box.grinch .acts,#dialog .box.santa .acts{justify-content:flex-start}
+
+#scr-end{display:grid;gap:16px;max-width:720px}
+#scr-end h1{font-size:clamp(2rem,5vw,3rem);color:var(--gold)}
+#scr-end p{margin:0}
+.stats{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted)}
+.stats b{display:block;color:var(--snow);font-size:1.4rem;font-variant-numeric:tabular-nums}
+
+@media (max-width:860px){#scr-hub{grid-template-columns:1fr}.mapcol{order:1}.side{order:2}#scr-create{grid-template-columns:1fr}.preview{position:static}.preview canvas{max-width:200px}}
+@media (max-width:520px){.node span.lbl{display:none}.node{padding:6px}.count{margin-left:0}.who-me{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#letters details.used{opacity:.6}#letters summary .ok{color:var(--moss);font-weight:700;font-size:.85em}#letters summary .todo{color:var(--gold);font-weight:700;font-size:.85em}
+.donebox{position:absolute;inset:0;display:grid;place-items:center;background:rgba(5,10,24,.55);border-radius:10px;z-index:5}
+.donebox[hidden]{display:none}
+.donebox .card{background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:20px 22px;max-width:420px;width:calc(100% - 40px);box-sizing:border-box;display:grid;gap:12px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5);animation:up .2s ease-out}
+.donebox h3{margin:0;color:var(--gold);font-family:Bitter,serif;font-size:1.3rem}
+.donebox p{margin:0;line-height:1.5}
+.donebox .stats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-size:.9rem;color:var(--muted)}
+.donebox .stats span{border:1px solid var(--line);border-radius:999px;padding:3px 10px;display:inline-flex;align-items:center;gap:4px}
+.donebox .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#slot-shard{display:flex;flex-direction:column;gap:18px}
+</style>
+
+<div id="app">
+  <header class="hud" id="hud" hidden>
+    <button class="btn-back" id="btn-home" title="Grįžti į pradinį langą">← Atgal</button>
+    <span class="brand">Pavogta žvaigždė</span>
+    <div class="clock" id="clock"><span class="therm" aria-hidden="true"></span><div><b id="clock-t">100%</b><small id="clock-l">Šiluma</small></div></div>
+    <div class="who-me"><canvas id="hud-face" width="68" height="68" aria-hidden="true"></canvas><span id="hud-name"></span></div>
+    <div class="count" id="count" aria-label="Surinktos šukės">0/12</div>
+    <div class="bar"><i id="bar"></i></div>
+  </header>
+
+  <section id="scr-title">
+    <canvas id="title-cv" width="1200" height="760" aria-hidden="true"></canvas>
+    <div class="title-inner">
+      <div>
+        <h1>Pavogta žvaigždė</h1>
+        <p class="sub">Surink 12 kelrodės žvaigždės šukių ir nesušalk</p>
+      </div>
+      <div class="menu">
+        <button class="btn" id="btn-start">Pradėti žaidimą</button>
+        <button class="btn ghost" id="btn-settings">Nustatymai</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-settings" class="card" hidden>
+    <div><button class="btn-back" id="btn-settings-back">← Atgal</button></div>
+    <h1>Nustatymai</h1>
+    <div class="set-row">
+      <label class="t" for="vol-music">Muzika</label>
+      <input type="range" id="vol-music" min="0" max="100" step="5">
+      <output id="vol-music-o" for="vol-music">50%</output>
+    </div>
+    <div class="set-row">
+      <label class="t" for="vol-sfx">Garso efektai</label>
+      <input type="range" id="vol-sfx" min="0" max="100" step="5">
+      <output id="vol-sfx-o" for="vol-sfx">70%</output>
+    </div>
+    <fieldset class="set-row">
+      <legend>Žaidimo spalvos</legend>
+      <div class="pal">
+        <label><input type="radio" name="pal" id="pal-naktis" value="naktis"><span class="sw" style="background:linear-gradient(135deg,#0a1022 50%,#ffcf5a 50%)"></span>Naktis</label>
+        <label><input type="radio" name="pal" id="pal-pasvaiste" value="pasvaiste"><span class="sw" style="background:linear-gradient(135deg,#06191b 50%,#7ff0c8 50%)"></span>Pašvaistė</label>
+        <label><input type="radio" name="pal" id="pal-spanguole" value="spanguole"><span class="sw" style="background:linear-gradient(135deg,#180a0f 50%,#ff6b7d 50%)"></span>Spanguolė</label>
+      </div>
+    </fieldset>
+    <p class="controls">Valdymas: <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> arba <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> judėti, <kbd>R</kbd> pradėti vietą iš naujo, <kbd>Esc</kbd> grįžti į žemėlapį. Tekstuose <kbd>Enter</kbd> reiškia „Toliau“, <kbd>Esc</kbd> reiškia „Praleisti“. Telefone naudok mygtukus po žaidimo lauku arba braukyk.</p>
+  </section>
+
+  <section id="scr-create" hidden>
+    <div class="preview card">
+      <canvas id="avatar-cv" width="400" height="400" aria-hidden="true"></canvas>
+      <div class="nm" id="avatar-name">Šarma</div>
+    </div>
+    <div class="card create-form">
+      <div><button class="btn-back" id="btn-create-back">← Atgal</button></div>
+      <h1>Sukurk savo elfą</h1>
+      <fieldset class="set-row">
+        <legend>Vardas</legend>
+        <div class="chips" id="name-chips"></div>
+        <label for="name-in" class="controls">Arba įrašyk savo:</label>
+        <input class="txt-in" id="name-in" maxlength="16" placeholder="Tavo elfo vardas" autocomplete="off">
+      </fieldset>
+      <fieldset class="set-row"><legend>Kepurė ir švarkas</legend><div class="swatches" id="sw-hood"></div></fieldset>
+      <fieldset class="set-row"><legend>Šalikas</legend><div class="swatches" id="sw-scarf"></div></fieldset>
+      <fieldset class="set-row"><legend>Odos spalva</legend><div class="swatches" id="sw-skin"></div></fieldset>
+      <fieldset class="set-row"><legend>Ką nešiesi</legend><div class="chips" id="opt-item"></div></fieldset>
+      <p class="form-err" id="create-err" hidden>Įrašyk vardą arba pasirink jį iš sąrašo.</p>
+      <div><button class="btn" id="btn-create-go">Pradėti kelionę</button></div>
+    </div>
+  </section>
+
+  <section id="scr-hub" hidden>
+    <div class="mapcol">
+      <div class="mapwrap" id="mapwrap">
+        <canvas id="map-cv" width="1120" height="700" aria-hidden="true"></canvas>
+      </div>
+      <div class="slot" id="slot-hub"></div>
+    </div>
+    <div class="side">
+      <div class="card loc" id="loc"></div>
+      <div class="card journal">
+        <h3>Šukių vaizdiniai</h3>
+        <ol id="journal"></ol>
+        <p class="empty" id="journal-empty">Kol kas tuščia. Kiekvienoje šukėje sumirga po vaizdą iš praeities.</p>
+      </div>
+      <div class="card journal">
+        <h3>Laiškai</h3>
+        <div id="letters" class="letters"></div>
+        <p class="empty" id="letters-empty">Laiškų dar neradai. Jie paslėpti salose, kuriose nėra šukių.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="scr-level" hidden>
+    <div class="slot slot-left" id="slot-level"></div>
+    <div class="lvl-main">
+    <div class="lvl-head">
+      <h2 id="lvl-name">Vieta</h2>
+      <span class="here" id="lvl-here">Šukės čia: 0/3</span>
+      <span class="sp"></span>
+      <button class="btn ghost" id="btn-restart">Iš naujo (R)</button>
+      <button class="btn ghost" id="btn-back">Į žemėlapį (Esc)</button>
+    </div>
+    <div class="stage">
+      <canvas id="cv" width="720" height="528"></canvas>
+      <div class="toast" id="toast" hidden></div>
+      <div class="donebox" id="donebox" hidden role="dialog" aria-labelledby="done-title"><div class="card"><h3 id="done-title"></h3><p id="done-text"></p><div class="stats" id="done-stats"></div><div class="acts" id="done-acts"></div></div></div>
+    </div>
+    <p class="hint" id="lvl-hint"></p>
+    <div class="dpad" aria-label="Judėjimo mygtukai">
+      <button class="u" data-d="up" aria-label="Aukštyn">▲</button>
+      <button class="l" data-d="left" aria-label="Kairėn">◀</button>
+      <button class="d" data-d="down" aria-label="Žemyn">▼</button>
+      <button class="r" data-d="right" aria-label="Dešinėn">▶</button>
+    </div>
+    </div>
+    <div class="slot slot-right" id="slot-shard"></div>
+  </section>
+
+  <section id="scr-kojine" hidden>
+    <div class="slot slot-left" id="slot-koj"></div>
+    <div class="lvl-main">
+    <div class="lvl-head"><h2>Kojinės sala</h2><span class="here" id="koj-here"></span><span class="sp"></span><button class="btn ghost" id="btn-koj-back">Į žemėlapį</button></div>
+    <div class="stage"><canvas id="koj-cv" width="720" height="480"></canvas></div>
+    <p class="hint" id="koj-hint">Spustelk šukes, kad jas įdėtum į kojinę, arba sudėk visas iš karto.</p>
+    <div class="koj-acts">
+      <button class="btn ghost" id="btn-koj-put">Sudėti visas šukes</button>
+      <button class="btn" id="btn-koj-shake" disabled>Papurtyti kojinę</button>
+    </div>
+    </div>
+    <div class="slot slot-right"></div>
+  </section>
+
+  <section id="scr-end" class="card" hidden></section>
+</div>
+
+<aside id="shard" hidden aria-live="polite">
+  <div class="kick" id="sh-kick">Rasta šukė</div>
+  <div class="head"><canvas id="sh-cv" width="112" height="112" aria-hidden="true"></canvas><div><h3 id="sh-name"></h3><p class="where" id="sh-where"></p></div></div>
+  <p class="desc" id="sh-desc"></p>
+  <p class="glimpse" id="sh-glimpse"></p>
+  <div class="sh-count" id="sh-count"></div>
+  <p class="desc controls" id="sh-extra" hidden></p>
+  <div class="acts"><button class="btn" id="sh-next">Toliau</button><button class="btn ghost" id="sh-skip">Praleisti</button></div>
+</aside>
+
+<div id="dialog" hidden>
+  <div class="box" id="dlg-box" role="dialog" aria-live="polite">
+    <div class="who-row"><canvas id="dlg-face" width="104" height="104" aria-hidden="true"></canvas><div class="who-tag" id="dlg-who"></div></div>
+    <p class="txt" id="dlg-txt"></p>
+    <div class="acts" id="dlg-acts"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =========================================================
+   PAVOGTA ŽVAIGŽDĖ — v3
+   1. CONFIG / AVATAR   — skaičiai ir elfo išvaizdos parinktys
+   2. LORE / SHARDS     — šukių aprašymai ir vaizdiniai
+   3. LEVELS / ISLANDS  — lygiai (ASCII) ir salos (lygių grupės)
+   4. Trikdziai         — kasdienių trikdžių registras (tik kode)
+   5. Variklis, piešimas, ekranai
+   Plytelės: # siena  . grindys  ~ ledas  = tiltas  _ bedugnė/duobė
+             * @ %  šukė ant grindų / ledo / tilto
+             O sniego kamuolys (stumiamas, užpildo duobę)
+             p šviesos plokštė (perjungia vartus)  A / B vartai
+             S startas  E išėjimas  H liukas į požemį  U kopėčios aukštyn
+   ========================================================= */
+
+const CONFIG = {
+  // Šiluma: krenta būnant saloje, sugrįžta žemėlapyje (prie laužo)
+  warmthDrain: 0.4,        // % per sekundę
+  darkDrainExtra: 0.2,     // papildomai tamsiose vietose
+  shardWarmth: 25,          // šukė sušildo
+  fallPenalty: 10, wispPenalty: 15, iciclePenalty: 10, restartPenalty: 5,
+  tile: 48, stepTime: 0.12, slideTime: 0.055,
+  slowMul: 2,              // pusnyse (lėtose zonose) judama tiek kartų lėčiau
+  walkSpeed: 4.0, iceSpeed: 5.5, iceGrip: 5, bodyR: 0.3,   // langeliai per sekundę
+  deepSnow: 0.35, trample: 1.6,                               // nuo kokio gylio pusnis lėtina; kaip greit numinamas takas
+  grinchSpeed: 3.4, grinchIce: 1.7, grinchDelay: 2, grinchPenalty: 10,
+  grinchSulk: 3, guardRange: 4.5, grinchCatch: 8, guardChase: 2.5, guardTired: 2.5,          // po kiek sekundžių Grinčas ima saugoti ženklą, iš kokio atstumo gaudo
+  dripNear: 1.7, dripDelay: 1.0, dripFall: 0.25, dripRegrow: 7, dripPenalty: 10, dripStunGrinch: 1.6,   // 3 diena: varvekliai
+  fireRadius: 1.6, fireWarmth: 3, stormChill: 1.5,
+};
+
+const ELF_NAMES = ['Šarma', 'Snaigė', 'Pūkas', 'Varpelis', 'Kankorėžis', 'Spanguolė', 'Žiemys', 'Eglutė', 'Kibirkštis', 'Sausis'];
+const AVATAR_OPTS = {
+  hood: ['#2b8f86', '#c8384a', '#3a63c9', '#7a4bc2', '#2f7a3c', '#d9822b'],
+  scarf: ['#ffcf5a', '#f2f2f2', '#ff6b7d', '#62e6c4', '#9ad0ff', '#2a2a3a'],
+  skin: ['#f6d6bd', '#e9b98f', '#c98d62', '#8d5a3b'],
+  hair: ['#f3e3b0', '#c9772f', '#5a3a22', '#1e1a1a', '#e8e8f0', '#d0577a'],
+  item: [['lantern', 'Žibintą'], ['bell', 'Varpelį'], ['none', 'Nieko']],
+};
+
+const LORE = [
+  'Pūga. Labai seniai. Kažkas mažas sėdi vienas prie olos ant kalno.',
+  'Iš sniego nulipdyta eglutė. Ant jos viršūnės vietoj žvaigždės įsmeigtas akmenėlis.',
+  'Kreivos raidės ant popieriaus lapo: „Mielas Kalėdų Seneli...“',
+  'Dirbtuvių langas. Kažkas ilgai žiūri į kalno pusę.',
+  'Šnabždesys tarp elfų: „Ten gyvena pabaisa.“',
+  'Stalčius užsidaro. Kažkas sako sau: „Kitais metais.“',
+  'Stalas, padengtas dviem. Antra kėdė tuščia.',
+  'Varpelių garsas, visai arti. Ir tolsta.',
+  'Žvakė lange. Rogės pasuka į kitą pusę.',
+  'Tamsus langas. Vieneri metai, dar vieneri, dar vieneri...',
+  'Pageltęs laiškas, kurio niekas taip ir neišmetė.',
+  'Šukės dar tyli. Tik visos kartu jos papasakos, kas nutiko.',
+];
+
+// Kiekvieno lygio šukės (eilės tvarka, kaip jos išdėstytos žemėlapyje iš viršaus į apačią)
+const SHARDS = {
+  ezeras: [
+    { name: 'Ledo ašara', desc: 'Įšalusi ežero lede, ji spindėjo pro ledą kaip saulė po vandeniu. Paviršius šaltas, bet viduje vis dar šilta.' },
+    { name: 'Atspindžio šukė', desc: 'Gulėjo ten, kur ežeras atspindi dangų. Pažvelgus į ją matai ne save, o žvaigždę, kokia ji buvo.' },
+  ],
+  miskas: [{ name: 'Spyglių šukė', desc: 'Įstrigusi tarp eglių. Aplink ją spygliai pasidarę auksiniai, lyg medžiai būtų bandę ją paslėpti nuo žiburėlių.' }],
+  miskas_p: [{ name: 'Šaknų šukė', desc: 'Už netikros šaknų sienos, mažoje gūžtoje. Šaknys ją apsivijusios švelniai, kaip ką nors labai brangaus.' }],
+  tiltai: [
+    { name: 'Vėjo šukė', desc: 'Kabėjo virš bedugnės ant plono tilto. Kai ją paimi, vėjas akimirkai nutyla.' },
+    { name: 'Tilto raktas', desc: 'Nematoma, įšalusi į tilto lentą. Be piemens laiško jos niekas nebūtų radęs.' },
+  ],
+  sniegas: [{ name: 'Sniego senio širdis', desc: 'Kažkas ją įdėjo į sniego senio krūtinę. Senis seniai ištirpo, o šukė liko laukti duobių apsuptyje.' }],
+  sniegas_p: [{ name: 'Pamiršta šukė', desc: 'Požemyje, šalia surūdijusių rogių pavažų. Čia kadaise kažkas bandė pasistatyti savo roges.' }],
+  pasvaiste: [
+    { name: 'Šiaurės šukė', desc: 'Mirksi tuo pačiu ritmu kaip pašvaistė. Atrodo, kad šukė ir dangus tarpusavyje kalbasi.' },
+    { name: 'Šviesos sargė', desc: 'Paslėpta už vartų, kurie atsidaro tik pakeitus šviesas. Kas ją paslėpė, labai mėgo mįsles.' },
+  ],
+  ola: [{ name: 'Grinčo šukė', desc: 'Gulėjo ant akmens šalia sulankstyto pledo ir dviejų puodelių. Vienas puodelis atrodo niekada nenaudotas.' }],
+  ola_p: [{ name: 'Gilumos šukė', desc: 'Ledinio kalno širdyje. Čia šalčiau nei bet kur, bet šukė spindi ryškiausiai iš visų.' }],
+};
+
+const LEVELS = [
+  { id: 'ezeras', name: 'Užšalęs ežeras', theme: 'lake',
+    intro: "Ežero pakrantėje tave pasitinka Grinčas. „Lenktyniaujam, elfe! Kas pirmas prie šukės, to ir šukė.“ Jis ilgakojis, todėl pusnys jam nė motais, bet ant ledo slysta kaip karvė. O tu ant ledo lekia greitai, bet pusnyse klimpsti.",
+    hint: "Žalia kilpa rodo, prie kurios šukės lekia Grinčas. Ant ledo tu greitas, jis lėtas. Pusnyse atvirkščiai.",
+    rules: {grinch: {delay: 2}, blizzard: {every: 18, first: 14, warn: 3, speed: 2.6, width: 3, wind: 0.8, snow: 1.4}},
+    map: ["###############", "#S~~~~~~~~~~~~#", "#d###########~#", "#d#....*....#~#", "#d#.#######.#~#", "#dddddd*~~~~~~#", "###.###.#######", "#...#...#.....#", "#.###.###.###.#", "#E..........R.#", "###############"] },
+  { id: 'miskas', name: 'Užburtas eglių miškas', theme: 'forest',
+    intro: "Tarp eglių tamsu, pro medžius sklando klaidinantys žiburėliai, o upeliai užšalę. Grinčas jau čia ir taikosi į tą pačią šukę. Kažkur gilumoje yra liukas į požemį.",
+    hint: "Užšalę upeliai – tavo greitkelis. Saugokis žiburėlių. Radęs šukę, eik prie liuko.",
+    rules: {dark: 2.8, wisps: [{a: [3, 7], b: [3, 9], speed: 0.8}, {a: [5, 7], b: [9, 7], speed: 1.2}], grinch: {delay: 2.3}},
+    map: ["###############", "#S.dddddddddd.#", "#..#########d.#", "#~~~~~~~~~~~#d#", "#.#########~#d#", "#.#...*....~#d#", "#.#.#######.#d#", "#.#.#..E..#.#d#", "#.#.#.###.#.#R#", "#...#..H....dd#", "###############"] },
+  { id: 'miskas_p', name: 'Šaknų požemis', theme: 'roots', under: true, secret: "A",
+    intro: "Po mišku driekiasi šaknų urvai, pro plyšius prisipustė sniego. Atrodo, kad šukės čia nėra. Bet jei žinai, kur ieškoti, Grinčas irgi sužinos.",
+    hint: "Šukė paslėpta, užuominą rasi laiške kitoje saloje. Perskaičius laišką, Grinčas lenktyniaus ir čia. Kopėčios grąžina į mišką. Saugokis varveklių: priėjus jie sudreba ir po sekundės nukrenta.",
+    rules: {dark: 2.6, grinch: {delay: 2}},
+    map: ["###############", "#U..d#....d...#", "#.#.d#.##.d##.#", "#.#.d..#..d#h##", "#.#####.####F.#", "#.v.y...#..vv.#", "#.#d#.#v#.###.#", "#.#d#.#..v#dd.#", "#.#y#.#####dd.#", "#R..........dd#", "###############"] },
+  { id: 'tiltai', name: 'Griūvantys ledo tiltai', theme: 'bridges', secret: "B",
+    intro: "Virš bedugnės kabo ploni ledo tiltai. Kiekvienas sugriūva vos nuo jo nulipi. Grinčas čia nedrįsta kelti kojos, bet siaučia pūgos: vėjas stumia link krašto, o salelės apauga pusnimis.",
+    hint: "Tiltas sugriūva, kai nuo jo nulipi. Pūgos metu vėjas stumia. Įstrigai? Spausk R.",
+    rules: {blizzard: {every: 14, first: 8, warn: 3, speed: 2.4, width: 3, wind: 1.1, snow: 1.4}},
+    map: ["_______________", "_S=._.=.=.=.=._", "___=_=_______=_", "___d=._______._", "_____=_______=_", "_.=d_.=d___.%._", "_k_=___=___=___", "_.=.___d=._d=._", "_=_=___=_=_=___", "_E_.=.=d_.=.=._", "_______________"] },
+  { id: 'sniegas', name: 'Sniego kamuolių laukas', theme: 'snowfield',
+    intro: "Laukas, kuriame gilių pusnių daugiau nei tako. Grinčui tai rojus. Tau teks ieškoti užšalusių balų ir numinti takus. Laužai tirpdo sniegą aplink save ir sušildo.",
+    hint: "Grinčas pusnyse nelėtėja. Ieškok ledo ir numindžiotų takų. Radęs šukę, eik prie liuko.",
+    rules: {grinch: {delay: 2.5}, blizzard: {every: 20, first: 16, warn: 3, speed: 2.2, width: 3, wind: 0.6, snow: 1.4}},
+    map: ["###############", "#S..dddddd.E#R#", "#.W.dddddd..#.#", "#~~~dd##dd~~~~#", "#~dddd##ddd.~.#", "#~ddd....dd..~#", "#~dd.dddd*dd.~#", "#~dd#dddddd#.~#", "#~.d#dd..dd.W~#", "#~~~#dd..dd.~H#", "###############"] },
+  { id: 'sniegas_p', name: 'Pamirštos dirbtuvės', theme: 'cellar', under: true,
+    intro: "Po sniego lauku slepiasi senos, apleistos dirbtuvės. Pro skylėtą stogą prisipustė pusnių. Kambarys su šuke užrakintas šviesos vartais.",
+    hint: "Plokštė perjungia vartus. Kopėčios grąžina į viršų. Saugokis varveklių: priėjus jie sudreba ir po sekundės nukrenta.",
+    rules: {},
+    map: ["###############", "#U.v.#v..ddd..#", "#.##.#.#v###d.#", "#.#.vp.#...#d.#", "#.#.####A####.#", "#.#.#dddvd#...#", "#.#.#d##.d#.###", "#...#d*v.d#..B#", "#####.#####.#.#", "#ddd..v..p....#", "###############"] },
+  { id: 'pasvaiste', name: 'Pašvaistės vartai', theme: 'aurora', secret: "C",
+    intro: "Pašvaistė čia nusileidžia iki pat žemės ir virsta šviesos vartais. Užlipus ant plokštės, žali vartai atsidaro, o violetiniai užsidaro.",
+    hint: "Plokštė perjungia vartus: žali atsidaro, violetiniai užsidaro, ir atvirkščiai.",
+    rules: {},
+    map: ["###############", "#S.p..#.ddddd.#", "#####A#.#####.#", "#....p#...#...#", "#.#######.#B###", "#.#*#pA...#...#", "#.#B#B#.#####B#", "#.#p..#.#.Fh#.#", "#.#####.#.###B#", "#Edddd..#.....#", "###############"] },
+  { id: 'ola', name: 'Grinčo ola', theme: 'cave',
+    intro: "Grinčo namai. Nuo lubų kabo varvekliai, o grindis dengia ledas. Šeimininkas savo oloje lekia kaip vėjas, bet ant ledo vis tiek slysta.",
+    hint: "Varveklis sudreba, kai prieini, ir po sekundės nukrenta. Nesustok po juo. Grinčas slysta ant ledo.",
+    rules: {grinch: {delay: 1.3}},
+    map: ["###############", "#S..~~~#..ddd.#", "#.#.~~~#.#ddd.#", "#v#..~~..#..#.#", "#.####V~##..#.#", "#..dy.~~~..v#.#", "##.dd##~~##...#", "#..yd.#*V~#.###", "#.###.#~~~#..E#", "#H.v..#~~...RW#", "###############"] },
+  { id: 'ola_p', name: 'Ledinio kalno širdis', theme: 'icecore', under: true,
+    intro: "Po ola – ledo salė, kurioje tamsu ir slidu. Čia ledo tiek, kad Grinčas vos pastovi. Bet jis žino trumpesnį kelią.",
+    hint: "Varvekliai sudreba, kai prieini, ir po sekundės krenta. Pusnyse esi lėtas, tad būk atsargus. Kopėčios grąžina į olą.",
+    rules: {dark: 3.4, grinch: {delay: 1.4}},
+    map: ["###############", "#U.~~~~~#.R~~~#", "#..V~#~~#.~V~~#", "#V~~~#~~~~~##~#", "#~dd~#####~~~~#", "#~dy~~~~~#~~d~#", "#~~~~##~~#~dy~#", "#~#~~V~~V~~dd~#", "#~#~~###~~V@~~#", "#~~~~~~~~~~~~U#", "###############"] },
+  { id: 'svyturys', name: 'Senasis švyturys', theme: 'lake', letter: "A",
+    intro: "Švyturys seniai nebešviečia, todėl aplink tamsu. Prie durų paliktas laiškas, o Grinčas jau taikosi jį perskaityti pirmas.",
+    hint: "Šioje saloje šukių nėra. Pasiek laišką anksčiau už Grinčą.",
+    rules: {dark: 3.2, grinch: {delay: 1.5}},
+    map: ["###############", "#S.ddddddddd..#", "#~###########R#", "#~#.........#d#", "#~#.#######.#d#", "#~#.#.....#.#d#", "#~#.#####.#.#d#", "#~#.......#...#", "#~#########.###", "#~~~~~~~~~~~~L#", "###############"] },
+  { id: 'ganykla', name: 'Elnių ganykla', theme: 'snowfield', letter: "B",
+    intro: "Vasarą čia ganosi elniai, o žiemą ganyklą užpusto gilios pusnys. Ant tolimiausio kranto paliktas laiškas, ir Grinčas jau nusitaikė į jį.",
+    hint: "Šioje saloje šukių nėra. Pasiek laišką anksčiau už Grinčą. Pūga užpusto takus.",
+    rules: {grinch: {delay: 1.3}, blizzard: {every: 16, first: 12, warn: 3, speed: 2.4, width: 3, wind: 0.8, snow: 1.6}},
+    map: ["###############", "#S...ddddR....#", "#~##.dddd.###.#", "#~...dd....d..#", "#~dddd..##.dd.#", "#~dddd..##.dd.#", "#~dddd.....dd.#", "#~....ddd.....#", "#~###.ddd.###.#", "#~~~~~~~~~~~~L#", "###############"] },
+  { id: 'pastas', name: 'Šiaurės paštas', theme: 'aurora', letter: "C",
+    intro: "Sena pašto stotis, per kurią kadaise keliavo visi laiškai Kalėdų Seneliui. Vartai valdomi šviesos plokštėmis, o pro išdaužtus langus vis užeina pūga.",
+    hint: "Šioje saloje šukių nėra. Laiškas laukia tolimiausiame kampe. Pūga užpusto koridorius.",
+    rules: {blizzard: {every: 22, first: 16, warn: 3, speed: 2.2, width: 3, wind: 0.6, snow: 1.2}},
+    map: ["###############", "#SB.#....p#...#", "###.###.#.###.#", "#...#..p#...B.#", "#.###.#######.#", "#.A...#pddddBp#", "#.#####.#######", "#ddddd#.B.#...#", "#.###.###.#.#A#", "#...#dddddA.#L#", "###############"] },
+  { id: 'kojine_kelias', name: 'Kelias į kojinę', theme: 'aurora', final: true,
+    intro: "Kojinė kabo ant seno ąžuolo pačiame salos kampe. Bet Grinčas čia jau laukia: „Paskutinės lenktynės, elfe. Jei kojinę pasieksiu pirmas, žvaigždės nebus.“ Per ledą skraido žiburėliai, o pūga stumia nuo kelio.",
+    hint: "Pasiek kojinę anksčiau už Grinčą. Ledas tau greitas, bet jį kerta žiburėliai. Pūga užpusto takus.",
+    rules: {grinch: {delay: 3.8}, wisps: [{a: [3, 0.6], b: [3, 9.4], speed: 2.2}, {a: [0.6, 5], b: [12.4, 5], speed: 2.4}, {a: [8, 0.6], b: [8, 8.4], speed: 2.0}, {a: [12, 0.6], b: [12, 3.4], speed: 1.2}], blizzard: {every: 11, first: 5, warn: 2.5, speed: 2.8, width: 3, wind: 1.2, snow: 1.8}},
+    map: ["###############", "#~~~~#~~~~#~~K#", "#~##~~~##~~~#d#", "#~###.####.##d#", "#~##ddddddddd.#", "#~##d##d##d##d#", "#~..ddddddddd.#", "#~##d##d##d##d#", "#~##ddddddddd.#", "#S..d......R..#", "###############"] },
+];
+const LETTERS = {
+  A: { title: 'Laiškas iš švyturio', helps: 'miskas', sign: 'Švyturio sargas, kuris matė, kaip G. slėpė šukes',
+    text: 'Jei ieškai šukės Eglių miško saloje, žinok: Šaknų požemyje ji nesimato. Eik į trečią eilę nuo viršaus, arčiau dešiniojo krašto. Ten viena šaknų siena tik apsimeta siena. Pro ją galima praeiti, o už jos, mažoje gūžtoje, guli šukė.',
+    thought: 'Netikra siena Šaknų požemyje... Kai grįšiu į Eglių miško salą, žinosiu, kur žiūrėti.' },
+  B: { title: 'Elnių piemens raštelis', helps: 'tiltai', sign: 'Elnių piemuo',
+    text: 'Ledo tiltų saloje viena šukė įšalusi į tiltą ir yra nematoma. Ieškok jos ant trumpo tilto prie pat kairiojo krašto, salos viduryje, tarp dviejų aikštelių. Tiltas sugrius po tavimi, todėl kelią suplanuok taip, kad juo pereitum tik vieną kartą ir dar galėtum grįžti prie išėjimo.',
+    thought: 'Nematoma šukė ant kairiojo tilto. Reikės gerai suplanuoti kelią.' },
+  C: { title: 'Pamestas pašto laiškas', helps: 'pasvaiste', sign: 'Paštininkas, kuris prieš 50 metų nunešė vieną laišką į dirbtuves',
+    text: 'Pašvaistės salos vartuose, trečioje eilėje nuo apačios, dešinėje pusėje, viena kristalų siena yra netikra. Už jos paslėpta šukė. Ir dar: prieš 50 metų aš pats nunešiau laišką nuo Ledinio kalno. Atsakymo į jį taip ir nebuvo.',
+    thought: 'Laiškas nuo Ledinio kalno prieš 50 metų... Ir netikra siena Pašvaistės saloje. Viskas pradeda dėliotis.' },
+};
+
+const ISLANDS = [
+  { id: 'ezeras', name: 'Užšalusių ežerų sala', levels: ['ezeras'], hub: { x: 18, y: 64 }, deco: 'lake',
+    desc: 'Arčiausiai dirbtuvių esanti sala. Jos ežerai užšalo lygiai. Čia Grinčas pirmą kartą iššaukia tave lenktynių.' },
+  { id: 'miskas', name: 'Eglių miško sala', levels: ['miskas', 'miskas_p'], hub: { x: 22, y: 24 }, deco: 'forest',
+    desc: 'Tamsus užburtas miškas su klaidinančiais žiburėliais. Po juo slepiasi šaknų požemis.' },
+  { id: 'svyturys', name: 'Švyturio sala', levels: ['svyturys'], hub: { x: 38, y: 46 }, deco: 'lighthouse', letter: 'A',
+    desc: 'Senas užgesęs švyturys ant ledo uolos. Sakoma, kad jo sargas matė viską, kas vyksta jūroje.' },
+  { id: 'tiltai', name: 'Ledo tiltų sala', levels: ['tiltai'], hub: { x: 37, y: 83 }, deco: 'bridges',
+    desc: 'Sala, perskelta bedugnių. Jas jungia ploni ledo tiltai, kurie sugriūva po kiekvieno žingsnio.' },
+  { id: 'sniegas', name: 'Sniego kamuolių sala', levels: ['sniegas', 'sniegas_p'], hub: { x: 53, y: 22 }, deco: 'snow',
+    desc: 'Laukas, pilnas gilių pusnių, kuriose Grinčas jaučiasi kaip namie. Po juo – pamirštos dirbtuvės.' },
+  { id: 'kojine', name: 'Kojinės sala', final: true, levels: ['kojine_kelias'], hub: { x: 55, y: 57 }, deco: 'stocking', needs: 12,
+    desc: 'Maža sala jūros viduryje. Ant seno ąžuolo šakos kabo didelė kalėdinė kojinė. Sakoma, kad ji sujungia tai, kas sudaužyta.' },
+  { id: 'ganykla', name: 'Elnių ganyklos sala', levels: ['ganykla'], hub: { x: 68, y: 84 }, deco: 'pasture', letter: 'B',
+    desc: 'Vasarą čia ganosi elniai. Žiemą ganyklą užpusto pusnys, o piemuo palieka laiškus keliautojams.' },
+  { id: 'pastas', name: 'Pašto sala', levels: ['pastas'], hub: { x: 72, y: 42 }, deco: 'post', letter: 'C',
+    desc: 'Sena Šiaurės pašto stotis. Per ją kadaise keliavo visi laiškai Kalėdų Seneliui.' },
+  { id: 'ola', name: 'Ledinio kalno sala', levels: ['ola', 'ola_p'], hub: { x: 88, y: 20 }, deco: 'mountain', needs: 8,
+    desc: 'Grinčo namai. Ola, pilna krentančių varveklių, o po ja – ledinė kalno širdis.' },
+  { id: 'pasvaiste', name: 'Pašvaistės sala', levels: ['pasvaiste'], hub: { x: 89, y: 70 }, deco: 'aurora',
+    desc: 'Čia šiaurės pašvaistė nusileidžia iki žemės ir virsta šviesos vartais, kurie atsidaro tik gudriam keliautojui.' },
+];
+
+/* ---------------------------------------------------------
+   TRIKDŽIAI (tik kode). Naujas trikdis pridedamas taip:
+   Trikdziai.register({ id, diena, pavadinimas, aktyvus: true,
+     modifyRules(rules, level) {}, onLevelStart(api) {}, onUpdate(api, dt) {},
+     onStep(api, from, to) {}, onShard(api, total) {}, onDraw(api, g) {} });
+   --------------------------------------------------------- */
+const Trikdziai = {
+  list: [],
+  register(t) { this.list.push(Object.assign({ aktyvus: true }, t)); return t; },
+  active() { return this.list.filter(t => t.aktyvus); },
+  emit(hook, ...args) { for (const t of this.active()) if (typeof t[hook] === 'function') { try { t[hook](...args); } catch (e) { console.error('Trikdis', t.id, e); } } },
+  rules(rules, level) { for (const t of this.active()) if (t.modifyRules) t.modifyRules(rules, level); return rules; },
+};
+
+/* 2 diena: lėtos zonos. Pusnys (plytelė 'd' žemėlapyje) – čia elfas juda dvigubai lėčiau. */
+Trikdziai.register({ id: 'pusnys', diena: 2, pavadinimas: 'Lėtos zonos: gilios pusnys (lenktynės su Grinču)',
+  modifyRules(rules) { rules.slowMul = CONFIG.slowMul; },
+});
+
+Trikdziai.register({ id: 'varvekliai', diena: 3, pavadinimas: 'Priartėjus varveklis sudreba ir po sekundės nukrenta (žr. updateDrips)' });
+
+/* ========================= BŪSENA ========================= */
+const state = {
+  scene: 'title', started: false,
+  player: { name: 'Šarma', hood: AVATAR_OPTS.hood[0], scarf: AVATAR_OPTS.scarf[0], skin: AVATAR_OPTS.skin[0], hair: AVATAR_OPTS.hair[1], item: 'lantern' },
+  warmth: 100, freezes: 0, shards: {}, order: [],
+  selected: null, location: null, paused: true, falls: 0,
+  stocking: { inside: 0, shaken: false }, letters: {},
+};
+const totalShards = () => Object.values(state.shards).reduce((n, a) => n + a.length, 0);
+const levelById = id => LEVELS.find(l => l.id === id);
+const islandById = id => ISLANDS.find(i => i.id === id);
+const islandOfLevel = lid => ISLANDS.find(i => i.levels && i.levels.includes(lid));
+const countShards = L => L.map.join('').split('').filter(c => '*@%hk'.includes(c)).length;
+const islandMax = I => I.levels ? I.levels.reduce((n, l) => n + countShards(levelById(l)), 0) : 0;
+const islandGot = I => I.levels ? I.levels.reduce((n, l) => n + (state.shards[l] || []).length, 0) : 0;
+const playerLabel = () => `Žaidėjas (${state.player.name})`;
+
+/* ========================= PAGALBINĖS ========================= */
+const $ = id => document.getElementById(id);
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const hash = (x, y, s = 0) => { let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+const fmtTime = m => { m = Math.max(0, Math.min(CONFIG.endMinutes, m)); const h = Math.floor(m / 60), mm = Math.floor(m % 60); return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); };
+const fmtLeft = m => { const l = Math.max(0, CONFIG.endMinutes - m); const h = Math.floor(l / 60), mm = Math.floor(l % 60); return h ? `${h} val. ${mm} min.` : `${mm} min.`; };
+const SHARD_ICON = '<svg class="ico" viewBox="-12 -16 24 30" width="18" height="22" aria-hidden="true"><path d="M0,-14 L9,-3 L4,12 L-8,6 L-10,-6Z" fill="#ffcf5a" stroke="#fff4cf" stroke-width="1.5"/><path d="M0,-14 L3,-2 L-10,-6Z" fill="#fff8e0"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function addMinutes(n, why) { state.warmth = Math.max(0, state.warmth - n); if (why) toast(`${why} (−${n} šilumos)`, 'bad'); updateHud(); }
+function warmUp(n, why) { state.warmth = Math.min(100, state.warmth + n); if (why) toast(`${why} (+${n} šilumos)`, 'good'); updateHud(); }
+
+/* ========================= PERSONAŽŲ PIEŠIMAS ========================= */
+function drawElf(g, cx, cy, s, av, face = 'right', opt = {}) {
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  const flip = face === 'left' ? -1 : 1;
+  if (!opt.noShadow) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(0, 16, 12, 4, 0, 0, Math.PI * 2); g.fill(); }
+  if (opt.bob) g.translate(0, opt.bob);
+  if (av.item === 'lantern') {
+    g.fillStyle = '#ffcf5a'; g.shadowColor = '#ffcf5a'; g.shadowBlur = 12; g.fillRect(flip * 12 - 3, 0, 6, 8); g.shadowBlur = 0;
+    g.strokeStyle = '#4a3a20'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(flip * 9, 0); g.lineTo(flip * 12, -4); g.stroke();
+  } else if (av.item === 'bell') {
+    g.fillStyle = '#e8b83a'; g.beginPath(); g.moveTo(flip * 12 - 4, 7); g.quadraticCurveTo(flip * 12, -4, flip * 12 + 4, 7); g.closePath(); g.fill();
+    g.fillStyle = '#7a5a10'; g.beginPath(); g.arc(flip * 12, 8, 1.6, 0, Math.PI * 2); g.fill();
+  }
+  // kūnas
+  g.fillStyle = av.hood; g.beginPath(); g.moveTo(-11, 15); g.quadraticCurveTo(-12, -2, 0, -4); g.quadraticCurveTo(12, -2, 11, 15); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(-1, 2, 2, 12);
+  g.fillStyle = av.scarf; g.fillRect(-9, -3, 18, 5); g.fillRect(flip * 4, 0, 5, 9);
+  // galva ir plaukai
+  g.fillStyle = av.skin; g.beginPath(); g.arc(0, -10, 8, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(-8, -11); g.lineTo(-13, -14); g.lineTo(-7.5, -7); g.fill();
+  g.beginPath(); g.moveTo(8, -11); g.lineTo(13, -14); g.lineTo(7.5, -7); g.fill();
+  g.fillStyle = av.hair; g.beginPath(); g.ellipse(-flip * 3, -15, 7, 3.2, -flip * 0.3, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#20313a'; g.fillRect(flip * 3 - 1, -11, 2, 3); g.fillRect(flip * -2 - 1, -11, 2, 3);
+  g.fillStyle = 'rgba(255,120,120,.35)'; g.beginPath(); g.arc(flip * 5, -7, 1.8, 0, Math.PI * 2); g.fill();
+  // kepurė: viena vientisa forma nuo galvos iki pūkelio
+  const tx = -flip * 9, ty = -30;
+  g.fillStyle = av.hood; g.beginPath();
+  g.moveTo(-9.8, -12.5); g.bezierCurveTo(-10, -21, -4, -25, tx, ty); g.bezierCurveTo(-flip * 1, -27, 9, -22, 9.8, -12.5); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(0,0,0,.15)'; g.beginPath(); g.moveTo(flip * 9.8, -12.5); g.bezierCurveTo(flip * 9, -20, flip * 2, -24, tx, ty); g.bezierCurveTo(flip * 4, -22, flip * 6, -18, flip * 6, -12.5); g.closePath(); g.fill();
+  // pūkuotas kraštas
+  g.fillStyle = '#f4f6fb'; g.beginPath(); g.ellipse(0, -12.5, 10.5, 2.6, 0, 0, Math.PI * 2); g.fill();
+  for (let i = -4; i <= 4; i++) { g.beginPath(); g.arc(i * 2.4, -12.6 + (i % 2 ? 0.8 : -0.6), 2.2, 0, Math.PI * 2); g.fill(); }
+  // pūkelis
+  for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; g.beginPath(); g.arc(tx + Math.cos(a) * 2.2, ty + Math.sin(a) * 2.2, 2, 0, Math.PI * 2); g.fill(); }
+  g.beginPath(); g.arc(tx, ty, 2.6, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(180,190,215,.6)'; g.beginPath(); g.arc(tx + 1, ty + 1.4, 1.3, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function drawGrinch(g, cx, cy, s) {
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  // kailis (dantytas kraštas)
+  g.fillStyle = '#5f8f3a'; g.beginPath();
+  for (let i = 0; i <= 24; i++) { const a = i / 24 * Math.PI * 2, r = (i % 2 ? 15 : 18); g.lineTo(Math.cos(a) * r * 0.85, Math.sin(a) * r - 2); }
+  g.fill();
+  g.fillStyle = '#7aae4a'; g.beginPath(); g.ellipse(0, 2, 10, 9, 0, 0, Math.PI * 2); g.fill();
+  // ilgos ausys
+  g.fillStyle = '#5f8f3a';
+  g.beginPath(); g.moveTo(-12, -8); g.lineTo(-24, -20); g.lineTo(-10, -14); g.fill();
+  g.beginPath(); g.moveTo(12, -8); g.lineTo(24, -20); g.lineTo(10, -14); g.fill();
+  // akys
+  g.fillStyle = '#ffe14a'; g.beginPath(); g.ellipse(-5, -4, 4, 3, 0.2, 0, Math.PI * 2); g.ellipse(5, -4, 4, 3, -0.2, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#1b1b10'; g.fillRect(-5.5, -5, 2, 3); g.fillRect(4.5, -5, 2, 3);
+  g.strokeStyle = '#2f4a1c'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-9, -9); g.lineTo(-2, -7); g.moveTo(9, -9); g.lineTo(2, -7); g.stroke();
+  g.beginPath(); g.moveTo(-5, 6); g.quadraticCurveTo(0, 4, 5, 6); g.stroke();
+  // lopyta skara
+  g.fillStyle = '#8a5a8f'; g.fillRect(-14, 12, 28, 6);
+  g.fillStyle = '#c4a35a'; g.fillRect(-6, 12, 6, 6);
+  g.restore();
+}
+
+function drawSanta(g, cx, cy, s) {
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  g.fillStyle = '#b3263a'; g.fillRect(-15, 10, 30, 12);
+  g.fillStyle = '#f2d3bd'; g.beginPath(); g.arc(0, -2, 10, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#f4f4f8'; g.beginPath(); g.moveTo(-11, -1); g.quadraticCurveTo(-12, 18, 0, 20); g.quadraticCurveTo(12, 18, 11, -1); g.quadraticCurveTo(0, 6, -11, -1); g.fill();
+  g.fillStyle = '#1b1b2a'; g.fillRect(-5, -5, 2, 2.5); g.fillRect(3, -5, 2, 2.5);
+  g.fillStyle = '#b3263a'; g.beginPath(); g.moveTo(-11, -8); g.quadraticCurveTo(0, -20, 11, -8); g.lineTo(16, -14); g.lineTo(8, -20); g.closePath(); g.fill();
+  g.fillStyle = '#f4f4f8'; g.fillRect(-12, -10, 24, 4); g.beginPath(); g.arc(16, -14, 3, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function drawFace(canvas, who) {
+  const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+  g.clearRect(0, 0, W, H);
+  const s = W / 44;
+  if (who === 'player') drawElf(g, W / 2, H * 0.68, s * 1.25, state.player, 'right', { noShadow: true });
+  else if (who === 'grinch') drawGrinch(g, W / 2, H * 0.55, s * 0.95);
+  else if (who === 'santa') drawSanta(g, W / 2, H * 0.52, s);
+}
+
+function drawShardShape(g, cx, cy, s, rot = 0, glow = true) {
+  g.save(); g.translate(cx, cy); g.rotate(rot); g.scale(s, s);
+  if (glow) { const gl = g.createRadialGradient(0, 0, 2, 0, 0, 26); gl.addColorStop(0, 'rgba(255,207,90,.7)'); gl.addColorStop(1, 'rgba(255,207,90,0)'); g.fillStyle = gl; g.fillRect(-26, -26, 52, 52); }
+  g.fillStyle = '#ffcf5a'; g.strokeStyle = '#fff4cf'; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(0, -14); g.lineTo(9, -3); g.lineTo(4, 12); g.lineTo(-8, 6); g.lineTo(-10, -6); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#fff8e0'; g.beginPath(); g.moveTo(0, -14); g.lineTo(3, -2); g.lineTo(-10, -6); g.fill();
+  g.restore();
+}
+
+function drawEnvelope(g, cx, cy, s) {
+  g.save(); g.translate(cx, cy); g.scale(s, s);
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-15, -8, 32, 22);
+  g.fillStyle = '#f1e4c4'; g.fillRect(-16, -11, 32, 22);
+  g.strokeStyle = '#b89d68'; g.lineWidth = 1.2; g.strokeRect(-16, -11, 32, 22);
+  g.beginPath(); g.moveTo(-16, -11); g.lineTo(0, 2); g.lineTo(16, -11); g.stroke();
+  g.fillStyle = '#b3263a'; g.beginPath(); g.arc(0, 2, 3.5, 0, Math.PI * 2); g.fill();
+  g.restore();
+}
+
+function drawStar(g, x, y, r, col, glow = true) {
+  g.save(); g.translate(x, y); g.fillStyle = col;
+  if (glow) { g.shadowColor = col; g.shadowBlur = 24; }
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  g.closePath(); g.fill(); g.restore();
+}
+
+/* ========================= HUD ========================= */
+function updateHud() {
+  const w = Math.ceil(state.warmth);
+  $('clock-t').textContent = w + '%';
+  $('clock-l').textContent = state.scene === 'level' ? 'Šiluma krenta, skubėk' : 'Šildaisi prie laužo';
+  $('clock').classList.toggle('late', w < 25);
+  $('bar').classList.toggle('cold', w < 25);
+  $('count').innerHTML = `${totalShards()}/12 ${SHARD_ICON}`;
+  $('bar').style.width = Math.max(0, state.warmth) + '%';
+}
+function fillSlots(el, n) {
+  if (!el.children.length) for (let i = 0; i < 12; i++) { const s = document.createElement('span'); s.className = 'slot'; el.appendChild(s); }
+  [...el.children].forEach((s, i) => s.classList.toggle('on', i < n));
+  el.title = `Šukės: ${n}/12`;
+}
+function updatePlayerBadge() { $('hud-name').textContent = state.player.name; drawFace($('hud-face'), 'player'); }
+
+/* ========================= MONOLOGAI (apačioje) ========================= */
+let dlgQueue = [], dlgDone = null;
+const WHO = {
+  player: () => playerLabel(), grinch: () => 'Grinčas', santa: () => 'Kalėdų Senelis', narrator: () => 'Pasakotojas',
+};
+function dialog(lines, done) {
+  dlgQueue = lines.slice(); dlgDone = done || null; state.paused = true; nextLine();
+}
+function closeDialog() { $('dialog').hidden = true; state.paused = false; const d = dlgDone; dlgDone = null; d && d(); }
+function nextLine() {
+  const l = dlgQueue.shift();
+  if (!l) return closeDialog();
+  const who = l.who || 'narrator';
+  const box = $('dlg-box'); box.className = 'box ' + (WHO[who] ? who : 'narrator');
+  $('dlg-who').textContent = l.label || (WHO[who] ? WHO[who]() : who);
+  const face = $('dlg-face'); face.hidden = !(who === 'player' || who === 'grinch' || who === 'santa');
+  if (!face.hidden) drawFace(face, who);
+  $('dlg-txt').textContent = l.text;
+  // saloje: pasakotojo aprašai kairėje, veikėjų monologai dešinėje (kaip šukių aprašai)
+  if (state.scene === 'level') $(who === 'narrator' ? 'slot-level' : 'slot-shard').appendChild($('dialog'));
+  const acts = $('dlg-acts'); acts.innerHTML = '';
+  const opts = l.choices || [{ label: 'Toliau', fn: null }];
+  opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'btn' + (i ? ' ghost' : ''); b.textContent = o.label;
+    b.onclick = () => { if (o.fn) { dlgQueue = []; dlgDone = null; $('dialog').hidden = true; o.fn(); } else nextLine(); };
+    acts.appendChild(b);
+  });
+  if (!l.choices && dlgQueue.length) {
+    const sk = document.createElement('button');
+    sk.className = 'btn ghost'; sk.id = 'dlg-skip'; sk.textContent = 'Praleisti';
+    sk.onclick = () => { const i = dlgQueue.findIndex(x => x.choices); dlgQueue = i >= 0 ? dlgQueue.slice(i) : []; nextLine(); };
+    acts.appendChild(sk);
+  }
+  $('dialog').hidden = false; acts.firstChild.focus({ preventScroll: true });
+}
+
+/* ========================= ŠUKĖS LENTELĖ (dešinėje) ========================= */
+let shardQueue = [], shardDone = null;
+function showShardPanel(info, then, done) {
+  shardDone = done || null;
+  state.paused = true;
+  const total = totalShards();
+  $('shard').classList.toggle('letter', !!info.letter);
+  $('sh-kick').textContent = info.kick || `Rasta šukė · ${total} iš 12`;
+  $('sh-name').textContent = info.name;
+  $('sh-where').textContent = `${info.island} · ${info.level}`;
+  $('sh-desc').textContent = info.desc;
+  $('sh-glimpse').innerHTML = `<small>${info.glimpseLabel || 'Šukėje sumirga vaizdas'}</small>${esc(info.glimpse)}`;
+  $('sh-count').innerHTML = info.letter ? '' : `${total}/12 ${SHARD_ICON}`; $('sh-count').hidden = !!info.letter;
+  $('sh-extra').hidden = !info.extra; $('sh-extra').textContent = info.extra || '';
+  const g = $('sh-cv').getContext('2d'); g.clearRect(0, 0, 112, 112);
+  if (info.letter) drawEnvelope(g, 56, 58, 2.2); else drawShardShape(g, 56, 58, 2.6, -0.2);
+  $('shard').hidden = false; $('sh-next').focus({ preventScroll: true });
+  shardQueue = then || [];
+  $('sh-skip').hidden = !shardQueue.length;
+}
+function closeShard(skip) {
+  $('shard').hidden = true;
+  const rest = shardQueue, done = shardDone; shardQueue = []; shardDone = null;
+  if (rest.length && !skip) dialog(rest, done); else { state.paused = false; done && done(); }
+}
+$('sh-next').onclick = () => closeShard(false);
+$('sh-skip').onclick = () => closeShard(true);
+
+/* ========================= EKRANAI ========================= */
+const SCENES = ['title', 'settings', 'create', 'hub', 'level', 'kojine', 'end'];
+function show(scene) {
+  state.scene = scene;
+  for (const s of SCENES) $('scr-' + s).hidden = s !== scene;
+  $('hud').hidden = ['title', 'settings', 'create'].includes(scene);
+  $('btn-home').hidden = scene !== 'hub';
+  if (['title', 'settings', 'create', 'end'].includes(scene)) state.paused = true;
+  const slot = { hub: 'slot-hub', level: 'slot-level', kojine: 'slot-koj' }[scene];
+  if (slot) $(slot).appendChild($('dialog'));
+  if (scene === 'level') $('slot-shard').appendChild($('shard'));
+  updateHud();
+}
+
+$('btn-start').onclick = () => {
+  Sound.init();
+  if (!state.started) { openCreate(); return; }
+  show('hub'); state.paused = false; renderHub();
+};
+$('btn-home').onclick = () => { $('dialog').hidden = true; dlgQueue = []; $('shard').hidden = true; show('title'); };
+$('btn-settings').onclick = () => { Sound.init(); show('settings'); };
+$('btn-settings-back').onclick = () => show('title');
+
+/* ---------- Elfo kūrimas ---------- */
+function openCreate() {
+  show('create');
+  const chips = $('name-chips'); chips.innerHTML = '';
+  ELF_NAMES.forEach(n => {
+    const b = document.createElement('button'); b.className = 'chip'; b.textContent = n; b.type = 'button';
+    b.onclick = () => { state.player.name = n; $('name-in').value = ''; refreshCreate(); };
+    chips.appendChild(b);
+  });
+  for (const key of ['hood', 'scarf', 'skin']) {
+    const box = $('sw-' + key); box.innerHTML = '';
+    AVATAR_OPTS[key].forEach((c, i) => {
+      const b = document.createElement('button'); b.className = 'swatch'; b.type = 'button'; b.style.background = c;
+      b.setAttribute('aria-label', `${key} spalva ${i + 1}`); b.dataset.v = c;
+      b.onclick = () => { state.player[key] = c; refreshCreate(); };
+      box.appendChild(b);
+    });
+  }
+  const it = $('opt-item'); it.innerHTML = '';
+  AVATAR_OPTS.item.forEach(([v, label]) => {
+    const b = document.createElement('button'); b.className = 'chip'; b.type = 'button'; b.textContent = label; b.dataset.v = v;
+    b.onclick = () => { state.player.item = v; refreshCreate(); };
+    it.appendChild(b);
+  });
+  refreshCreate();
+}
+function refreshCreate() {
+  const p = state.player;
+  [...$('name-chips').children].forEach(b => b.setAttribute('aria-pressed', String(b.textContent === p.name && !$('name-in').value.trim())));
+  for (const key of ['hood', 'scarf', 'skin']) [...$('sw-' + key).children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === p[key])));
+  [...$('opt-item').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === p.item)));
+  $('avatar-name').textContent = p.name || '...';
+  const c = $('avatar-cv'), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height);
+  for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(255,255,255,${0.2 + hash(i, 7) * 0.5})`; g.fillRect(hash(i, 1) * 400, hash(i, 2) * 300, 2, 2); }
+  g.fillStyle = '#dfe9f8'; g.beginPath(); g.ellipse(200, 360, 190, 40, 0, 0, Math.PI * 2); g.fill();
+  drawElf(g, 200, 250, 6.2, p, 'right');
+}
+$('name-in').oninput = e => { const v = e.target.value.trim(); if (v) state.player.name = v; $('create-err').hidden = true; refreshCreate(); };
+$('btn-create-back').onclick = () => show('title');
+$('btn-create-go').onclick = () => {
+  const typed = $('name-in').value.trim();
+  if (typed) state.player.name = typed;
+  if (!state.player.name) { $('create-err').hidden = false; return; }
+  state.started = true; updatePlayerBadge();
+  show('hub'); state.paused = false; renderHub();
+  dialog([
+    { who: 'narrator', text: 'Gruodžio 24-osios rytas. Virš dirbtuvių šimtus metų degusi kelrodė žvaigždė užgeso. Sniege – ilgi žali pėdsakai su aštriais nagais, o ant durų prismeigtas raštelis.' },
+    { who: 'grinch', text: '„Jūsų žvaigždė sudaužyta į dvylika šukių. Paslėpiau jas savo salose, ten, kur niekas nedrįs eiti. Jei iki Kūčių vidurnakčio surinksite visas, galbūt Kalėdos įvyks.“' },
+    { who: 'grinch', text: '„Penkiasdešimt metų žiūrėjau, kaip ta žvaigždė veda roges pro mano kalną. Nė karto jos nesustojo. Paklauskit Kalėdų Senelio, ką jis padarė prieš 50 metų.“' },
+    { who: 'santa', text: 'Elniai be žvaigždės pasiklys jau pirmame posūkyje. Tu greičiausias iš visų mūsų elfų. Surink šukes ir sudėk jas į kojinę ant Kojinės salos. Ji sujungia tai, kas sudaužyta.' },
+    { who: 'player', text: `Aš ${state.player.name}, ir aš nebijau nei ledo, nei tamsos. Surinksiu visas dvylika šukių. O pakeliui sužinosiu, ką Kalėdų Senelis slepia.` },
+    { who: 'narrator', text: 'Kalėdų Senelis nusuka akis ir nieko neatsako. Pasirink salą žemėlapyje. Laikrodis jau tiksi.' },
+  ]);
+};
+
+/* ---------- Salų žemėlapis ---------- */
+function islandLocked(I) { return I.needs && totalShards() < I.needs; }
+// Ar laiško užuomina jau panaudota: paslėpta šukė, į kurią jis rodo, surinkta
+function letterUsed(id) {
+  const L = LEVELS.find(l => l.secret === id); if (!L) return false;
+  const keys = []; L.map.forEach((r, y) => [...r].forEach((c, x) => { if (c === 'h' || c === 'k') keys.push(x + ',' + y); }));
+  return keys.every(k => (state.shards[L.id] || []).includes(k));
+}
+function renderHub() {
+  drawHubMap();
+  const wrap = $('mapwrap');
+  wrap.querySelectorAll('.node').forEach(n => n.remove());
+  for (const I of ISLANDS) {
+    const got = islandGot(I), max = islandMax(I), locked = islandLocked(I);
+    const b = document.createElement('button');
+    b.className = 'node' + ((I.letter ? state.letters[I.letter] : (!I.final && got === max)) ? ' done' : '') + (locked ? ' locked' : '') + (state.selected === I.id ? ' sel' : '') + (I.final ? ' final' : '');
+    b.style.left = I.hub.x + '%'; b.style.top = I.hub.y + '%';
+    const tag = I.final ? '' : I.letter ? (state.letters[I.letter] ? ' · ✉ perskaitytas' : ' · ✉') : ` · ${got}/${max}`;
+    b.innerHTML = `<span class="dot"></span><span class="lbl">${I.name}${tag}</span>`;
+    b.setAttribute('aria-label', `${I.name}${I.final ? '' : `, šukės ${got} iš ${max}`}${locked ? ', užrakinta' : ''}`);
+    b.onclick = () => { state.selected = I.id; renderHub(); };
+    wrap.appendChild(b);
+  }
+  renderIslandPanel();
+  const j = $('journal'); j.innerHTML = '';
+  state.order.forEach((_, i) => { const li = document.createElement('li'); li.textContent = LORE[i]; j.appendChild(li); });
+  $('journal-empty').hidden = state.order.length > 0;
+  const lw = $('letters'); lw.innerHTML = '';
+  for (const [id, Lt] of Object.entries(LETTERS)) if (state.letters[id]) { const d = document.createElement('details'), used = letterUsed(id); d.className = used ? 'used' : ''; d.innerHTML = `<summary>${esc(Lt.title)}${used ? ' <b class="ok">✓ šukė rasta</b>' : ` <b class="todo">→ ${esc(islandById(Lt.helps).name)}</b>`}</summary><p>${esc(Lt.text)}</p><p class="sig">${esc(Lt.sign)}</p>`; lw.appendChild(d); }
+  $('letters-empty').hidden = Object.keys(state.letters).length > 0;
+}
+function renderIslandPanel() {
+  const loc = $('loc');
+  const I = state.selected && islandById(state.selected);
+  if (!I) { loc.innerHTML = `<h2>Salų žemėlapis</h2><p class="empty" style="margin-top:8px">Spustelk salą žemėlapyje, kad pamatytum jos aprašymą ir galėtum į ją keliauti.</p>`; return; }
+  const got = islandGot(I), max = islandMax(I), locked = islandLocked(I), here = state.location === I.id;
+  let body = `<h2>${I.name}</h2><div class="meta">`;
+  body += I.final ? `<span>Šukės krepšyje: ${totalShards()}/12</span>` : I.letter ? `<span>Šukių nėra · ✉ laiškas ${state.letters[I.letter] ? 'perskaitytas' : 'dar nerastas'}</span>` : `<span>Surinkta šukių: ${got}/${max}</span>`;
+  body += `${here ? '<span>Tu esi čia</span>' : ''}</div><p>${I.desc}</p>`;
+  if (I.levels) {
+    if (!I.letter && !I.final) body += '<ul class="parts">' + I.levels.map(lid => { const L = levelById(lid); return `<li><span>${L.under ? 'Požemis: ' : ''}${L.name}</span><b>${(state.shards[lid] || []).length}/${countShards(L)}</b></li>`; }).join('') + '</ul>';
+    const sec = I.levels.map(levelById).find(L => L.secret && !secretRead(L) && countShards(L) > (state.shards[L.id] || []).length);
+    if (sec) { const li = ISLANDS.find(x => x.letter === sec.secret); body += `<p class="empty">Viena šios salos šukė (${sec.under ? 'požemyje „' + sec.name + '“' : '„' + sec.name + '“'}) paslėpta ir nematoma. Užuominą rasi laiške saloje „${li ? li.name : 'kitoje saloje'}“.</p>`; }
+    if (I.letter) body += `<p class="empty">Šioje saloje šukių nėra, bet joje paliktas laiškas su užuomina, kuri padės kitoje saloje.</p>`;
+  }
+  if (locked) body += `<p class="empty">${I.final ? 'Kojinė atsivers, kai surinksi visas 12 šukių' : `Kelias atsivers surinkus ${I.needs} šukes`} (dabar ${totalShards()}).</p>`;
+  const done = !I.final && !I.letter && got === max;
+  body += `<button class="btn" id="btn-go" ${locked || done ? 'disabled' : ''}>${done ? 'Visos šukės surinktos' : 'Keliauti į salą'}</button>`;
+  loc.innerHTML = body;
+  const go = $('btn-go'); if (go) go.onclick = () => travelTo(I);
+}
+function travelTo(I) {
+  state.location = I.id;
+  if (I.final) return state.finalDone ? openKojine() : enterLevel('kojine_kelias');
+  // pirmas nebaigtas lygis (paviršius, tada požemis)
+  enterLevel(I.levels[0]);
+}
+
+function islandPath(g, x, y, rx, ry, seed, grow = 0) {
+  g.beginPath();
+  for (let i = 0; i <= 32; i++) { const a = i / 32 * Math.PI * 2, k = 0.84 + hash(i % 32, seed) * 0.24; g.lineTo(x + Math.cos(a) * (rx * k + grow), y + Math.sin(a) * (ry * k + grow * 0.6)); }
+  g.closePath();
+}
+function drawIslandBlob(g, x, y, rx, ry, seed, col, edge, glow) {
+  if (glow) { const gl = g.createRadialGradient(x, y, rx * 0.4, x, y, rx * 1.6); gl.addColorStop(0, glow); gl.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gl; g.fillRect(x - rx * 1.6, y - rx * 1.6, rx * 3.2, rx * 3.2); }
+  // vandens bangelės aplink
+  g.strokeStyle = 'rgba(190,220,255,.18)'; g.lineWidth = 2; islandPath(g, x, y + 4, rx, ry, seed, 16); g.stroke();
+  g.strokeStyle = 'rgba(190,220,255,.1)'; islandPath(g, x, y + 4, rx, ry, seed, 30); g.stroke();
+  islandPath(g, x, y + 9, rx, ry, seed); g.fillStyle = 'rgba(0,0,0,.3)'; g.fill();
+  islandPath(g, x, y + 6, rx, ry, seed); g.fillStyle = edge; g.fill();
+  islandPath(g, x, y, rx, ry, seed);
+  const gr = g.createRadialGradient(x - rx * 0.3, y - ry * 0.4, 4, x, y, rx * 1.1); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, col);
+  g.fillStyle = gr; g.fill();
+}
+function drawHubMap() {
+  const c = $('map-cv'), g = c.getContext('2d'), W = c.width, H = c.height;
+  const sea = g.createLinearGradient(0, 0, 0, H); sea.addColorStop(0, '#0c1a3a'); sea.addColorStop(1, '#14305a');
+  g.fillStyle = sea; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 3; i++) {
+    g.beginPath(); g.moveTo(0, 0);
+    for (let x = 0; x <= W; x += 20) g.lineTo(x, 50 + i * 22 + Math.sin(x / 110 + i) * 20);
+    g.lineTo(W, 0); g.closePath(); g.globalAlpha = 0.06 + i * 0.03; g.fillStyle = PAL.aurora; g.fill(); g.globalAlpha = 1;
+  }
+  for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(200,225,255,${0.15 + hash(i, 4) * 0.25})`; const x = hash(i, 1) * W, y = 120 + hash(i, 2) * (H - 120); g.beginPath(); g.ellipse(x, y, 6 + hash(i, 3) * 16, 3 + hash(i, 5) * 5, hash(i, 6), 0, Math.PI * 2); g.fill(); }
+  // maršrutas
+  g.setLineDash([6, 9]); g.strokeStyle = 'rgba(200,225,255,.35)'; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(W * 0.08, H * 0.86);
+  for (const I of ISLANDS) if (!I.final) g.lineTo(W * I.hub.x / 100, H * I.hub.y / 100);
+  g.stroke(); g.setLineDash([]);
+  // dirbtuvių sala
+  drawIslandBlob(g, W * 0.08, H * 0.88, 80, 46, 1, '#dfe9f8', '#8ea6c8');
+  const wx = W * 0.08, wy = H * 0.88;
+  g.fillStyle = '#6b3b2e'; g.fillRect(wx - 26, wy - 30, 52, 30);
+  g.fillStyle = '#eef4ff'; g.beginPath(); g.moveTo(wx - 34, wy - 28); g.lineTo(wx, wy - 54); g.lineTo(wx + 34, wy - 28); g.fill();
+  g.fillStyle = '#ffcf5a'; g.fillRect(wx - 16, wy - 22, 9, 9); g.fillRect(wx + 7, wy - 22, 9, 9);
+  drawStar(g, wx, wy - 78, 13, state.stocking.shaken ? '#ffcf5a' : '#3a466e', state.stocking.shaken);
+  g.fillStyle = '#26304f'; g.font = '600 16px "Alegreya SC", Georgia, serif'; g.textAlign = 'center'; g.fillText('Dirbtuvės', wx, wy + 26);
+  for (const I of ISLANDS) {
+    const x = W * I.hub.x / 100, y = H * I.hub.y / 100, locked = islandLocked(I);
+    const rx = I.final ? 58 : 82, ry = I.final ? 38 : 50;
+    drawIslandBlob(g, x, y + 20, rx, ry, I.id.length * 7 + I.hub.x, '#cfdcf0', '#6f87ae', state.selected === I.id ? 'rgba(255,207,90,.35)' : I.final && !locked ? 'rgba(255,107,125,.3)' : null);
+    g.save(); g.translate(x, y + 18);
+    if (I.deco === 'lake') { g.fillStyle = '#8fd0ee'; g.beginPath(); g.ellipse(-10, 6, 52, 24, -0.1, 0, Math.PI * 2); g.fill(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-40, 0); g.lineTo(-18, 6); g.moveTo(4, 12); g.lineTo(24, 16); g.stroke(); }
+    if (I.deco === 'forest') for (let i = 0; i < 14; i++) { const tx = -70 + hash(i, 11) * 140, ty = -10 + hash(i, 12) * 40, s = 10 + hash(i, 13) * 8; g.fillStyle = i % 2 ? '#1f4a3a' : '#28604a'; g.beginPath(); g.moveTo(tx, ty - s * 1.7); g.lineTo(tx + s * 0.7, ty); g.lineTo(tx - s * 0.7, ty); g.fill(); g.fillStyle = '#f2f7ff'; g.beginPath(); g.moveTo(tx, ty - s * 1.7); g.lineTo(tx + s * 0.25, ty - s * 1.1); g.lineTo(tx - s * 0.25, ty - s * 1.1); g.fill(); }
+    if (I.deco === 'bridges') { g.fillStyle = '#0a1430'; g.fillRect(-70, -6, 140, 14); g.fillRect(-8, -40, 16, 80); g.strokeStyle = '#a6c8e4'; g.lineWidth = 4; g.beginPath(); g.moveTo(-40, -10); g.lineTo(-40, 12); g.moveTo(30, -10); g.lineTo(30, 12); g.moveTo(-14, -20); g.lineTo(14, -20); g.moveTo(-14, 24); g.lineTo(14, 24); g.stroke(); }
+    if (I.deco === 'snow') for (let i = 0; i < 6; i++) { const tx = -60 + i * 24, ty = -4 + (i % 2) * 18; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(tx, ty, 11, 0, Math.PI * 2); g.fill(); g.fillStyle = '#c3d1e8'; g.beginPath(); g.arc(tx + 3, ty + 4, 6, 0, Math.PI * 2); g.fill(); }
+    if (I.deco === 'aurora') { for (let i = 0; i < 4; i++) { g.globalAlpha = 0.55; g.fillStyle = i % 2 ? '#62e6c4' : '#b99bff'; g.fillRect(-56 + i * 30, -50, 10, 56); } g.globalAlpha = 1; }
+    if (I.deco === 'mountain') { g.fillStyle = '#5a6a92'; g.beginPath(); g.moveTo(-80, 20); g.lineTo(0, -80); g.lineTo(80, 20); g.fill(); g.fillStyle = '#eef4ff'; g.beginPath(); g.moveTo(-26, -48); g.lineTo(0, -80); g.lineTo(26, -48); g.lineTo(8, -54); g.lineTo(-4, -44); g.fill(); g.fillStyle = '#0d0a18'; g.beginPath(); g.ellipse(0, 6, 18, 14, 0, Math.PI, 0); g.fill(); }
+    if (I.deco === 'lighthouse') { g.fillStyle = '#6d7891'; g.beginPath(); g.ellipse(0, 10, 40, 14, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#eef2f8'; g.beginPath(); g.moveTo(-12, 10); g.lineTo(-7, -52); g.lineTo(7, -52); g.lineTo(12, 10); g.fill(); g.fillStyle = '#b3263a'; g.fillRect(-10, -10, 20, 8); g.fillRect(-8, -34, 16, 7); g.fillStyle = '#2a3350'; g.fillRect(-9, -62, 18, 10); g.fillStyle = state.letters.A ? '#ffcf5a' : '#5a6488'; g.fillRect(-6, -60, 12, 6); g.fillStyle = '#2a3350'; g.beginPath(); g.moveTo(-11, -62); g.lineTo(0, -72); g.lineTo(11, -62); g.fill(); }
+    if (I.deco === 'pasture') { g.strokeStyle = '#7a5a3c'; g.lineWidth = 3; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(-50 + i * 22, 14); g.lineTo(-50 + i * 22, -4); g.stroke(); } g.beginPath(); g.moveTo(-52, 0); g.lineTo(40, 0); g.moveTo(-52, 8); g.lineTo(40, 8); g.stroke(); g.fillStyle = '#8a6040'; g.beginPath(); g.ellipse(10, -16, 14, 8, 0, 0, Math.PI * 2); g.fill(); g.fillRect(2, -10, 3, 10); g.fillRect(16, -10, 3, 10); g.beginPath(); g.arc(25, -24, 5, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#d9c7a0'; g.lineWidth = 2; g.beginPath(); g.moveTo(24, -28); g.lineTo(20, -38); g.moveTo(22, -33); g.lineTo(16, -35); g.moveTo(27, -28); g.lineTo(31, -38); g.stroke(); }
+    if (I.deco === 'post') { g.fillStyle = '#3a5aa8'; g.fillRect(-30, -26, 44, 32); g.fillStyle = '#eef4ff'; g.beginPath(); g.moveTo(-36, -24); g.lineTo(-8, -46); g.lineTo(20, -24); g.fill(); g.fillStyle = '#ffcf5a'; g.fillRect(-22, -16, 10, 10); g.fillStyle = '#b3263a'; g.fillRect(24, -14, 14, 18); g.fillRect(29, 4, 4, 10); drawEnvelope(g, -2, -6, 0.5); }
+    if (I.deco === 'stocking') { g.strokeStyle = '#5a3d2a'; g.lineWidth = 6; g.beginPath(); g.moveTo(-30, 10); g.lineTo(-20, -40); g.lineTo(20, -46); g.stroke(); drawStocking(g, 14, -22, 0.55, 0); }
+    g.restore();
+    if (locked) { g.fillStyle = 'rgba(8,14,32,.45)'; g.beginPath(); g.ellipse(x, y + 20, rx, ry, 0, 0, Math.PI * 2); g.fill(); }
+  }
+  g.textAlign = 'start';
+}
+
+/* ========================= LYGIO VARIKLIS ========================= */
+const cv = $('cv'), gMain = cv.getContext('2d');
+let g = gMain;
+const bgc = document.createElement('canvas'); bgc.width = 720; bgc.height = 528; const bgx = bgc.getContext('2d');
+const TS = CONFIG.tile;
+let run = null;
+
+function parseLevel(L) {
+  const grid = [], shards = new Map(), hidden = new Set(), guards = [], fires = [];
+  const H = L.map.length, W = L.map[0].length, snow = new Float32Array(W * H);
+  let start, exit, hatch, up, letter, grinchAt, stock; const drips = [];
+  L.map.forEach((row, y) => {
+    grid.push(row.split('').map((c, x) => {
+      const k = x + ',' + y;
+      if (c === 'd') { snow[y * W + x] = 1; return '.'; }
+      if (c === 'R') { grinchAt = [x, y]; return '.'; }
+      if (c === 'g') { if (c === 'g') snow[y * W + x] = 1; return '.'; }
+      if (c === 'W') { fires.push([x, y]); return 'W'; }
+      if (c === '*') { shards.set(k, shards.size); return '.'; }
+      if (c === 'h') { shards.set(k, shards.size); hidden.add(k); return '.'; }
+      if (c === 'k') { shards.set(k, shards.size); hidden.add(k); return '='; }
+      if (c === 'L') { letter = [x, y]; return 'L'; }
+      if (c === '@') { shards.set(k, shards.size); return '~'; }
+      if (c === '%') { shards.set(k, shards.size); return '='; }
+      if (c === 'S') { start = [x, y]; return '.'; }
+      if (c === 'v' || c === 'V' || c === 'y') { drips.push([x, y]); if (c === 'y') snow[y * W + x] = 1; return c === 'V' ? '~' : '.'; }
+      if (c === 'K') { stock = [x, y]; return 'K'; }
+      if (c === 'E') return '.';   // ženklo „Atgal“ nebėra – baigus vietą atsiranda langelis ekrano viduryje
+      if (c === 'H') { hatch = [x, y]; return 'H'; }
+      if (c === 'U') { up = [x, y]; if (!start) start = [x, y]; return 'U'; }
+      return c;
+    }));
+  });
+  return { grid, shards, hidden, start, exit, hatch, up, letter, grinchAt, stock, drips, fires, snow, W, H };
+}
+
+
+function enterLevel(id, at) {
+  const L = levelById(id), I = islandOfLevel(id);
+  state.location = I.id;
+  const p = parseLevel(L);
+  const rules = Trikdziai.rules(JSON.parse(JSON.stringify(L.rules || {})), L);
+  for (const k of (state.shards[id] || [])) p.shards.delete(k);
+  const st = at || p.start;
+  run = {
+    L, I, rules, grid: p.grid, shards: p.shards, hidden: p.hidden, start: p.start, exit: p.exit, hatch: p.hatch, up: p.up, letter: p.letter, tog: 0, dirty: true,
+    W: p.W, H: p.H, snow: p.snow, fires: p.fires, grinchAt: p.grinchAt, stock: p.stock, drips: p.drips.map(mkDrip), grinch: null, prints: [], printT: 0,
+    flakes: Array.from({ length: 70 }, () => ({ x: Math.random() * 720, y: Math.random() * 528, s: 0.8 + Math.random() * 2.2, w: Math.random() * 6 })),
+    p: { x: st[0], y: st[1], rx: st[0], ry: st[1], vx: 0, vy: 0, face: 'right', fall: 0, inv: 0, stun: 0, moving: false },
+    wisps: (rules.wisps || []).map(w => ({ ...w, t: Math.random() * 10, x: w.a[0], y: w.a[1] })),
+    bliz: rules.blizzard ? { phase: 'calm', t: rules.blizzard.first || rules.blizzard.every, x: 0, dir: rules.blizzard.dir || 1, n: 0 } : null,
+    icicles: [], iceTimer: 1.2, crumbles: [], parts: [], time: 0, shake: 0, distT: 0, dist: null,
+  };
+  meltAroundFires(); run.grinch = mkGrinch(p.grinchAt);
+  $('lvl-name').textContent = (L.under ? 'Požemis · ' : '') + L.name; $('lvl-hint').textContent = L.hint; $('btn-back').hidden = !canLeave();
+  updateLevelHead();
+  show('level');
+  Trikdziai.emit('onLevelStart', api);
+  const hid = L.secret && !secretRead(L) && run.shards.size && [...run.shards.keys()].every(k => run.hidden.has(k));
+  const li = hid && ISLANDS.find(x => x.letter === L.secret);
+  if (!L._seen) { L._seen = true; dialog([{ who: 'narrator', label: `${I.name} · ${L.name}`, text: L.intro }, ...(hid ? [{ who: 'narrator', label: 'Užuomina', text: `Šioje vietoje šukė paslėpta už netikros sienos ir dar nematoma. Perskaityk laišką saloje „${li.name}“ – jame parašyta, kur ieškoti.` }] : [])]); }
+  else if (hid) { state.paused = false; toast(`Šukė čia nematoma. Užuomina – laiške saloje „${li.name}“.`, 'slow'); }
+  else state.paused = false;
+}
+
+function resetLevelMap() {
+  const p = parseLevel(run.L);
+  Object.assign(run, { grid: p.grid, snow: p.snow, crumbles: [], tog: 0, icicles: [], dirty: true, prints: [], drips: p.drips.map(mkDrip) });
+  meltAroundFires();
+  for (const k of (state.shards[run.L.id] || [])) p.shards.delete(k);
+  run.shards = p.shards; run.grinch = mkGrinch(p.grinchAt);
+  Object.assign(run.p, { x: run.start[0], y: run.start[1], rx: run.start[0], ry: run.start[1], vx: 0, vy: 0, fall: 0, deep: undefined });
+}
+
+function updateLevelHead() {
+  const got = (state.shards[run.L.id] || []).length, max = countShards(run.L);
+  $('lvl-here').textContent = `Šukės čia: ${got}/${max}`;
+}
+
+const raw = (x, y) => (run.grid[y] && run.grid[y][x] !== undefined) ? run.grid[y][x] : '#';
+function tileAt(x, y) {
+  const c = raw(x, y);
+  if (c === 'A') return run.tog ? '.' : '#';
+  if (c === 'B') return run.tog ? '#' : '.';
+  if (c === 'F' || c === 'L') return '.';
+  return c;
+}
+
+/* ---------- Sniegas ---------- */
+const snowAt = (x, y) => (x < 0 || y < 0 || x >= run.W || y >= run.H) ? 0 : run.snow[y * run.W + x];
+const isDeep = (x, y) => snowAt(x, y) >= CONFIG.deepSnow;
+const nearFire = (x, y) => run.fires.some(f => Math.hypot(f[0] - x, f[1] - y) <= CONFIG.fireRadius);
+const snowable = (x, y) => { const c = raw(x, y); return (c === '.' || c === '~') && !nearFire(x, y) && !(run.exit && x === run.exit[0] && y === run.exit[1]); };
+function meltAroundFires() { for (let y = 0; y < run.H; y++) for (let x = 0; x < run.W; x++) if (nearFire(x, y)) run.snow[y * run.W + x] = 0; }
+function addSnow(x, y, n) { if (!snowable(x, y)) return; const i = y * run.W + x; run.snow[i] = Math.max(0, Math.min(1, run.snow[i] + n)); }
+
+/* ---------- Laisvas judėjimas ---------- */
+const solidAt = (x, y) => { const t = tileAt(x, y); return t === '#' || t === 'W'; };
+function fits(rx, ry) {
+  const r = CONFIG.bodyR, x0 = Math.floor(rx + 0.5 - r), x1 = Math.floor(rx + 0.5 + r - 1e-6), y0 = Math.floor(ry + 0.5 - r), y1 = Math.floor(ry + 0.5 + r - 1e-6);
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (solidAt(x, y)) return false;
+  return true;
+}
+// Valdymas: klaviatūra, mygtukai ir vilkimas pirštu. api.steer leidžia testams vairuoti elfą.
+const held = new Set(); let stick = null;
+function inputVec() {
+  if (api.steer) return api.steer();
+  let x = 0, y = 0;
+  for (const d of held) { x += DIRS[d][0]; y += DIRS[d][1]; }
+  if (stick) { x += stick[0]; y += stick[1]; }
+  const l = Math.hypot(x, y); return l > 0.01 ? [x / l, y / l] : [0, 0];
+}
+
+function movePlayer(dt) {
+  const p = run.p, [ix, iy] = inputVec(), tx = p.x, ty = p.y;
+  // ar pusnis lėtina, nusprendžiama įžengiant į langelį: numintas takas greitas tik kitą kartą
+  if (p.deep === undefined || (!p.deep && isDeep(tx, ty) && run.bliz && run.bliz.phase === 'storm')) p.deep = isDeep(tx, ty);
+  const deep = p.deep;
+  const slow = deep ? (run.rules.slowMul || 1) : 1;
+  const icy = raw(tx, ty) === '~' && !deep;
+  const spd = (icy ? CONFIG.iceSpeed : CONFIG.walkSpeed) / slow;
+  const gx = ix * spd, gy = iy * spd;
+  if (icy) { const k = Math.min(1, dt * CONFIG.iceGrip); p.vx += (gx - p.vx) * k; p.vy += (gy - p.vy) * k; }
+  else { p.vx = gx; p.vy = gy; }
+  let wx = 0;
+  if (run.bliz && run.bliz.phase === 'storm' && Math.abs(p.rx + 0.5 - run.bliz.x) < run.rules.blizzard.width / 2) wx = run.bliz.dir * run.rules.blizzard.wind;
+  if (ix > 0) p.face = 'right'; else if (ix < 0) p.face = 'left';
+  const stuck = !fits(p.rx, p.ry);
+  const dx = (p.vx + wx) * dt, dy = p.vy * dt;
+  if (dx) {
+    if (stuck || fits(p.rx + dx, p.ry)) p.rx += dx;
+    else {
+      p.vx = icy ? -p.vx * 0.2 : 0;
+      // pagalba kampuose: pristumia prie koridoriaus vidurio
+      if (!iy) { const cy = Math.round(p.ry), d = cy - p.ry, s = Math.sign(d) * Math.min(Math.abs(d), spd * dt); if (fits(p.rx + Math.sign(dx) * 0.05, cy) && fits(p.rx, p.ry + s)) p.ry += s; }
+    }
+  }
+  if (dy) {
+    if (stuck || fits(p.rx, p.ry + dy)) p.ry += dy;
+    else {
+      p.vy = icy ? -p.vy * 0.2 : 0;
+      if (!ix) { const cx = Math.round(p.rx), d = cx - p.rx, s = Math.sign(d) * Math.min(Math.abs(d), spd * dt); if (fits(cx, p.ry + Math.sign(dy) * 0.05) && fits(p.rx + s, p.ry)) p.rx += s; }
+    }
+  }
+  // ant ledo elfas slysta langelių viduriu: skersinė koordinatė išlyginama į langelio centrą
+  if (icy) {
+    const k = Math.min(1, dt * 14);
+    if (Math.abs(p.vx) >= Math.abs(p.vy)) { const ny = p.ry + (Math.round(p.ry) - p.ry) * k; if (fits(p.rx, ny)) p.ry = ny; }
+    else { const nx = p.rx + (Math.round(p.rx) - p.rx) * k; if (fits(nx, p.ry)) p.rx = nx; }
+  }
+  p.moving = Math.hypot(p.vx, p.vy) > 0.3;
+  // mindžiojimas: einant per pusnį lieka takas
+  if (p.moving && snowAt(tx, ty) > 0) {
+    run.snow[ty * run.W + tx] = Math.max(0, snowAt(tx, ty) - CONFIG.trample * dt);
+    if (Math.random() < dt * 16) run.parts.push({ x: p.rx + 0.5 + (Math.random() - 0.5) * 0.5, y: p.ry + 0.85, vx: (Math.random() - 0.5) * 2, vy: -Math.random() * 1.5, life: 0.5, col: '#ffffff' });
+  }
+  if (p.moving) { run.printT -= dt; if (run.printT <= 0) { run.printT = deep ? 0.32 : 0.2; run.prints.push({ x: p.rx + 0.5, y: p.ry + 0.75, t: 0, side: (run.prints.length % 2) ? 1 : -1, deep }); if (run.prints.length > 80) run.prints.shift(); } }
+  const nx = Math.round(p.rx), ny = Math.round(p.ry);
+  if (nx !== p.x || ny !== p.y) {
+    const ox = p.x, oy = p.y;
+    leaveTile(ox, oy);
+    if (!run) return;
+    arrive(nx, ny, ox, oy);
+  }
+}
+
+function leaveTile(x, y) { if (run.grid[y][x] === '=') { run.grid[y][x] = '_'; run.crumbles.push({ x, y, t: 0 }); run.dirty = true; } }
+
+function arrive(x, y, ox, oy) {
+  const p = run.p;
+  p.x = x; p.y = y; p.deep = isDeep(x, y);
+  const k = x + ',' + y;
+  if (isDeep(x, y) && !run.driftTold) { run.driftTold = true; toast(run.grinch ? 'Gili pusnis: čia brendi dvigubai lėčiau, o Grinčas – ne.' : 'Gili pusnis: čia brendi dvigubai lėčiau.', 'slow'); }
+  if (run.shards.has(k)) collectShard(k);
+  Trikdziai.emit('onStep', api, [ox, oy], [x, y]);
+  if (!run) return;
+  if (tileAt(x, y) === '_') { p.fall = 0.001; p.vx = p.vy = 0; Sound.play('fall'); return; }
+  if (raw(x, y) === 'p') { run.tog ^= 1; run.dirty = true; Sound.play('toggle'); }
+  if (raw(x, y) === 'L') return readLetter();
+  if (raw(x, y) === 'K') return finishFinal();
+  if (raw(x, y) === 'H') {
+    if (run.shards.size) toast('Liukas užrakintas. Pirmiausia surask šios vietos šukę.', 'bad');
+    else { const sub = run.I.levels[run.I.levels.indexOf(run.L.id) + 1]; if (sub) { Sound.play('hatch'); enterLevel(sub); } }
+    return;
+  }
+  if (raw(x, y) === 'U' && run.L.under) {
+    if (run.shards.size && !run.upTold) { run.upTold = true; toast('Kopėčios veda atgal. Šukė vis dar kažkur čia.', null); }
+    const surf = levelById(run.I.levels[run.I.levels.indexOf(run.L.id) - 1]);
+    const h = parseLevel(surf).hatch; Sound.play('hatch');
+    enterLevel(surf.id, h);
+  }
+}
+
+function collectShard(k) {
+  const idx = run.shards.get(k);
+  run.shards.delete(k); run.dirty = true;
+  (state.shards[run.L.id] = state.shards[run.L.id] || []).push(k);
+  state.order.push(run.L.id + ':' + idx);
+  Sound.play('shard');
+  const [x, y] = k.split(',').map(Number);
+  for (let i = 0; i < 24; i++) run.parts.push({ x: x + 0.5, y: y + 0.5, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.5) * 6, life: 0.8, col: '#ffcf5a' });
+  warmUp(CONFIG.shardWarmth);
+  if (run.grinch) { run.grinch.replan = 0; if (run.grinch.mode === 'wait') run.grinch.wait = Math.min(run.grinch.wait, 0.5); }
+  updateHud(); updateLevelHead();
+  const total = totalShards();
+  Trikdziai.emit('onShard', api, total);
+  const info = SHARDS[run.L.id][idx] || { name: 'Žvaigždės šukė', desc: '' };
+  const after = [];
+  let extra = '';
+  if (!run.shards.size && run.hatch) extra = 'Liukas į požemį atsirakino.';
+  else if (!run.shards.size) extra = 'Čia daugiau šukių nėra.';
+  if (total === 8) after.push({ who: 'player', text: 'Aštuonios šukės šviečia taip ryškiai, kad dabar išdrįsiu eiti net į Grinčo olą.' });
+  if (run.grinch && !grinchTargets().length) after.push({ who: 'grinch', text: ['Grrr... Pusnys turėjo tave sulaikyti!', 'Neįtikėtina. Elfas, kuris moka rinktis kelią.', 'Gerai jau, gerai. Šita tavo.'][total % 3] });
+  if (total === 12) { extra = 'Visos dvylika! Keliauk į Kojinės salą.'; after.push({ who: 'player', text: 'Visos dvylika šukių! Dabar į Kojinės salą.' }); }
+  const onlyHidden = run.shards.size > 0 && [...run.shards.keys()].every(k => run.hidden.has(k)) && !secretRead(run.L), finished = exitOpen() && !onlyHidden;
+  setTimeout(() => showShardPanel({ name: info.name, desc: info.desc, island: run ? run.I.name : '', level: run ? run.L.name : '', glimpse: LORE[total - 1], extra }, after,
+    () => { if (run && (finished || onlyHidden)) showDoneBox(onlyHidden); }), 300);
+}
+
+const secretRead = L => !L.secret || !!state.letters[L.secret];
+// Vieta baigta, kai surinktos visos matomos šukės ir laišku atskleistos paslėptos
+const exitOpen = () => run && ![...run.shards.keys()].some(k => !run.hidden.has(k) || secretRead(run.L)) && (!run.L.letter || state.letters[run.L.letter]);
+// grįžti galima, kai viskas surinkta arba kai žaidėjas pasirinko „Likti“ baigimo langelyje
+const canLeave = () => run && (exitOpen() || run.leaveOk);
+function readLetter() {
+  const id = run.L.letter, Lt = LETTERS[id], first = !state.letters[id];
+  state.letters[id] = true; run.dirty = true; Sound.play('toggle');
+  const target = islandById(Lt.helps);
+  showShardPanel({ letter: true, kick: 'Rastas laiškas', name: Lt.title, island: run.I.name, level: run.L.name, desc: Lt.text,
+    glimpse: Lt.sign, glimpseLabel: 'Parašas', extra: (first ? `Užuomina padės saloje „${target.name}“. Laišką visada gali perskaityti dar kartą žemėlapio lange.` : 'Šį laišką jau skaitei.') + ' Perskaičius grįši į salų žemėlapį.' },
+    first ? [{ who: 'player', text: Lt.thought }] : [], () => { if (run && run.L.letter) exitLevel(); });
+}
+
+function finishFinal() {
+  state.finalDone = true; run = null; held.clear(); stick = null; state.warmth = 100;
+  Sound.play('star'); openKojine();
+}
+// Langelis ekrano viduryje, kai vietos šukės surinktos
+function showDoneBox(onlyHidden) {
+  if (!run) return;
+  const I = run.I, got = islandGot(I), max = islandMax(I), L = run.L;
+  const sub = run.hatch && I.levels[I.levels.indexOf(L.id) + 1], subLeft = sub && countShards(levelById(sub)) > (state.shards[sub] || []).length;
+  const next = ISLANDS.find(x => !x.final && !islandLocked(x) && x.levels && (x.letter ? !state.letters[x.letter] : islandGot(x) < islandMax(x)) && x.id !== I.id);
+  const mm = Math.floor(run.time / 60), ss = Math.floor(run.time % 60);
+  $('done-title').textContent = onlyHidden ? 'Matomos šukės surinktos' : 'Visos šios vietos šukės surinktos!';
+  const li = onlyHidden && ISLANDS.find(x => x.letter === L.secret);
+  $('done-text').textContent = onlyHidden ? `Dar viena šukė čia paslėpta ir nematoma. Užuominą rasi laiške saloje „${li ? li.name : '?'}“.`
+    : subLeft ? `Liukas į požemį atsirakino. ${I.name}: ${got}/${max} šukių, likusios laukia požemyje.` : totalShards() === 12 ? 'Visos dvylika šukių surinktos! Laikas keliauti į Kojinės salą.' : `${I.name}: ${got}/${max} šukių.${next ? ` Siūlome keliauti į „${next.name}“.` : ''}`;
+  $('done-stats').innerHTML = `<span>⏱ ${mm}:${String(ss).padStart(2, '0')}</span><span>🌡 ${Math.round(state.warmth)}%</span><span>${SHARD_ICON} ${totalShards()}/12</span>${run.grinch ? `<span>Grinčas aplenktas${run.grinchLost ? ` (pralaimėta ${run.grinchLost} k.)` : ''}</span>` : ''}`;
+  const acts = $('done-acts'); acts.innerHTML = '';
+  const btn = (label, cls, fn, id) => { const b = document.createElement('button'); b.className = 'btn' + cls; b.textContent = label; b.id = id; b.onclick = () => { $('donebox').hidden = true; state.paused = false; fn(); }; acts.appendChild(b); return b; };
+  const first = btn('Grįžti į žemėlapį', '', exitLevel, 'done-map');
+  if (subLeft) btn('Leistis į požemį', ' ghost', () => { Sound.play('hatch'); enterLevel(sub); }, 'done-down');
+  btn('Likti čia', ' ghost', () => { if (run) run.leaveOk = true; }, 'done-stay');
+  state.paused = true; $('donebox').hidden = false; first.focus({ preventScroll: true });
+}
+function exitLevel() {
+  state.paused = false; run = null; state.warmth = 100; held.clear(); stick = null; $('donebox').hidden = true;
+  show('hub'); state.selected = state.location; renderHub();
+  toast('', null);
+}
+
+function hit(penalty, msg, toStart) {
+  const p = run.p;
+  if (p.inv > 0) return;
+  addMinutes(penalty, msg); Sound.play('hit');
+  run.shake = 0.35; p.inv = 1.6;
+  if (toStart) Object.assign(p, { x: run.start[0], y: run.start[1], rx: run.start[0], ry: run.start[1], vx: 0, vy: 0, deep: undefined });
+  else p.stun = 0.5;
+}
+
+/* ---------- Grinčas: lenktyniauja dėl tų pačių šukių ----------
+   Pusnyse jis nelėtėja (jo ilgos kojos), bet ant ledo slysta ir juda dvigubai lėčiau. */
+const grinchOk = (x, y) => { const t = tileAt(x, y); return t !== '#' && t !== 'W' && t !== '_' && t !== '='; };
+const grinchCost = (x, y) => raw(x, y) === '~' && !isDeep(x, y) ? 1 / CONFIG.grinchIce : 1 / CONFIG.grinchSpeed;
+function grinchPlan(sx, sy) {
+  const W = run.W, n = W * run.H, dist = new Float32Array(n).fill(1e9), prev = new Int32Array(n).fill(-1), done = new Uint8Array(n);
+  dist[sy * W + sx] = 0;
+  for (;;) {
+    let u = -1, best = 1e9;
+    for (let i = 0; i < n; i++) if (!done[i] && dist[i] < best) { best = dist[i]; u = i; }
+    if (u < 0) break; done[u] = 1;
+    const x = u % W, y = (u / W) | 0;
+    for (const [dx, dy] of Object.values(DIRS)) {
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= W || ny >= run.H || !grinchOk(nx, ny)) continue;
+      const j = ny * W + nx, c = dist[u] + (grinchCost(x, y) + grinchCost(nx, ny)) / 2;
+      if (c < dist[j]) { dist[j] = c; prev[j] = u; }
+    }
+  }
+  return { dist, prev };
+}
+function grinchTargets() {
+  const t = [];
+  for (const k of run.shards.keys()) if (!run.hidden.has(k) || secretRead(run.L)) t.push(k.split(',').map(Number));
+  if (run.letter && !state.letters[run.L.letter]) t.push(run.letter);
+  if (run.stock) t.push(run.stock);
+  return t;
+}
+function mkGrinch(at) { return at ? { x: at[0], y: at[1], home: at.slice(), mode: 'wait', wait: (run.rules.grinch && run.rules.grinch.delay) || CONFIG.grinchDelay, t: 0, face: 'left', path: [], replan: 0, target: null } : null; }
+function grinchReplan(gr) {
+  const gx = Math.round(gr.x), gy = Math.round(gr.y), plan = grinchPlan(gx, gy), W = run.W;
+  let best = null, bd = 1e9;
+  for (const t of grinchTargets()) { const d = plan.dist[t[1] * W + t[0]]; if (d < bd) { bd = d; best = t; } }
+  gr.target = best; gr.path = [];
+  if (!best) return;
+  for (let i = best[1] * W + best[0]; i >= 0 && i !== gy * W + gx; i = plan.prev[i]) gr.path.unshift([i % W, (i / W) | 0]);
+}
+function grinchWins(gr) {
+  const isLetter = run.letter && gr.target[0] === run.letter[0] && gr.target[1] === run.letter[1], isStock = !!run.stock;
+  state.grinchWins = (state.grinchWins || 0) + 1; run.grinchLost = (run.grinchLost || 0) + 1;
+  Sound.play('hit'); run.shake = 0.3;
+  const lines = isStock
+    ? ['Kojinė mano! ...Bet be žvaigždės ji tuščia. Bandyk dar kartą, elfe.', 'Vėl aš pirmas! Žiburėliai – mano draugai.', 'Pūga, ledas, žiburėliai... Ir vis tiek tu lėtesnis. Dar kartą?']
+    : isLetter
+    ? ['Cha! Laišką perskaičiau pirmas ir paslėpiau. Bėk iš naujo, elfe!', 'Ir vėl aš pirmas! Laiškas lieka čia, bet tau teks pradėti iš pradžių.']
+    : ['Cha! Ši šukė mano! ...Na gerai, padėsiu atgal. Bet lenktyniaujam iš naujo!', 'Per lėtai, elfe! Pusnys man nė motais. Dar kartą?', 'Ant ledo aš slystu, o tu brendi per sniegą. Gal pagalvok apie kitą kelią?'];
+  addMinutes(CONFIG.grinchPenalty);
+  dialog([{ who: 'grinch', text: lines[state.grinchWins % lines.length] }], () => {
+    if (!run) return;
+    resetLevelMap();
+    toast(`Grinčas aplenkė (−${CONFIG.grinchPenalty} šilumos). Lenktynės iš naujo!`, 'bad');
+  });
+}
+// Surinkus visas šukes Grinčas stoja prie ženklo „Atgal“ ir gaudo elfą, kai šis prisiartina
+function guardExit(gr, dt) {
+  const p = run.p, ex = run.exit, W = run.W;
+  // ilgai vaikęsis Grinčas uždūsta ir kelias akimirkas stovi – tada galima prasmukti
+  if (gr.tired > 0) { gr.tired -= dt; gr.chasing = false; return; }
+  if (gr.chasing) { gr.chaseT = (gr.chaseT || 0) + dt; if (gr.chaseT > CONFIG.guardChase) { gr.chaseT = 0; gr.tired = CONFIG.guardTired; gr.path = []; return; } }
+  gr.replan -= dt;
+  if (gr.replan <= 0) {
+    gr.replan = 0.25;
+    if (!gr.post) { const pl = grinchPlan(ex[0], ex[1]); let b = null, bd = 1e9; for (const [dx, dy] of Object.values(DIRS)) { const x = ex[0] + dx, y = ex[1] + dy; if (grinchOk(x, y) && pl.dist[y * W + x] < bd) { bd = pl.dist[y * W + x]; b = [x, y]; } } gr.post = b || ex; }
+    const near = Math.hypot(p.rx - ex[0], p.ry - ex[1]) <= CONFIG.guardRange && grinchOk(p.x, p.y) && !p.fall;
+    gr.chasing = near;
+    const goal = near ? [p.x, p.y] : gr.post, gx = Math.round(gr.x), gy = Math.round(gr.y), pl = grinchPlan(gx, gy);
+    gr.path = [];
+    if (pl.dist[goal[1] * W + goal[0]] < 1e9) for (let i = goal[1] * W + goal[0]; i >= 0 && i !== gy * W + gx; i = pl.prev[i]) gr.path.unshift([i % W, (i / W) | 0]);
+    gr.target = goal;
+  }
+  const tx = Math.round(gr.x), ty = Math.round(gr.y);
+  gr.icy = raw(tx, ty) === '~' && !isDeep(tx, ty);
+  const spd = gr.icy ? CONFIG.grinchIce : CONFIG.grinchSpeed;
+  const nxt = gr.chasing && gr.path.length <= 1 ? [p.rx, p.ry] : (gr.path[0] || gr.target);
+  const dx = nxt[0] - gr.x, dy = nxt[1] - gr.y, l = Math.hypot(dx, dy);
+  if (l > 0.001) { const st = Math.min(l, spd * dt); gr.x += dx / l * st; gr.y += dy / l * st; if (Math.abs(dx) > 0.01) gr.face = dx > 0 ? 'right' : 'left'; }
+  if (l < 0.05 && gr.path.length) gr.path.shift();
+  if (Math.hypot(gr.x - p.rx, gr.y - p.ry) < 0.6 && p.inv <= 0 && !p.fall) { hit(CONFIG.grinchCatch, 'Grinčas tave pagavo ir nustūmė atgal', true); gr.replan = 0; gr.chaseT = 0; }
+}
+function updateGrinch(dt) {
+  const gr = run.grinch; if (!gr) return;
+  gr.t += dt;
+  if (gr.stun > 0) { gr.stun -= dt; return; }
+  if (gr.mode === 'wait') {
+    gr.wait -= dt;
+    if (gr.wait <= 0) { gr.mode = 'run'; gr.replan = 0; Sound.play('alert'); }
+    return;
+  }
+  if (gr.mode === 'sulk') {
+    if (run.exit && gr.t > CONFIG.grinchSulk) { gr.mode = 'guard'; gr.replan = 0; toast('Grinčas nusprendė neišleisti tavęs pro ženklą „Atgal“!', 'bad'); Sound.play('alert'); }
+    return;
+  }
+  if (gr.mode === 'guard') return guardExit(gr, dt);
+  gr.replan -= dt;
+  if (gr.replan <= 0) { gr.replan = 0.3; grinchReplan(gr); }
+  if (!gr.target) { gr.mode = 'sulk'; gr.t = 0; return; }
+  const tx = Math.round(gr.x), ty = Math.round(gr.y);
+  const icy = raw(tx, ty) === '~' && !isDeep(tx, ty);
+  gr.icy = icy;
+  const spd = icy ? CONFIG.grinchIce : CONFIG.grinchSpeed;
+  const nxt = gr.path[0] || gr.target;
+  const dx = nxt[0] - gr.x, dy = nxt[1] - gr.y, l = Math.hypot(dx, dy);
+  if (l > 0.001) { const st = Math.min(l, spd * dt); gr.x += dx / l * st; gr.y += dy / l * st; if (Math.abs(dx) > 0.01) gr.face = dx > 0 ? 'right' : 'left'; }
+  if (l < 0.05 && gr.path.length) gr.path.shift();
+  // Grinčo ilgos kojos taip pat numina takus pusnyse
+  if (snowAt(tx, ty) > 0) run.snow[ty * run.W + tx] = Math.max(0, snowAt(tx, ty) - CONFIG.trample * 0.7 * dt);
+  if (Math.hypot(gr.x - gr.target[0], gr.y - gr.target[1]) < 0.2) grinchWins(gr);
+}
+
+/* ---------- 3 diena: varvekliai. Priartėjus sudreba ir po sekundės nukrenta ---------- */
+const mkDrip = ([x, y]) => ({ x, y, st: 'hang', t: 0 });
+function updateDrips(dt) {
+  const p = run.p, gr = run.grinch;
+  const near = (d, r) => Math.hypot(p.rx - d.x, p.ry - d.y) < r || (gr && gr.mode !== 'wait' && Math.hypot(gr.x - d.x, gr.y - d.y) < r);
+  for (const d of run.drips) {
+    d.t += dt;
+    if (d.st === 'hang' && near(d, CONFIG.dripNear)) {
+      d.st = 'shake'; d.t = 0; Sound.play('crack');
+      if (!state.dripTold) { state.dripTold = true; toast('Varveklis sudrebėjo! Po sekundės jis nukris.', 'bad'); }
+    } else if (d.st === 'shake' && d.t >= CONFIG.dripDelay) { d.st = 'fall'; d.t = 0; }
+    else if (d.st === 'fall' && d.t >= CONFIG.dripFall) {
+      d.st = 'gone'; d.t = 0; run.shake = Math.max(run.shake, 0.15); Sound.play('smash');
+      for (let k = 0; k < 14; k++) run.parts.push({ x: d.x + 0.5, y: d.y + 0.6, vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 4, life: 0.6, col: '#dff6ff' });
+      addSnow(d.x, d.y, 0.45);
+      if (Math.hypot(p.rx - d.x, p.ry - d.y) < 0.6 && !p.fall) hit(CONFIG.dripPenalty, 'Varveklis nukrito ant galvos');
+      if (gr && Math.hypot(gr.x - d.x, gr.y - d.y) < 0.6) { gr.stun = CONFIG.dripStunGrinch; toast('Varveklis pataikė Grinčui!', 'good'); }
+    } else if (d.st === 'gone' && d.t >= CONFIG.dripRegrow && !near(d, CONFIG.dripNear + 0.5)) { d.st = 'hang'; d.t = 0; }
+  }
+}
+
+/* ---------- Pūga: keliauja per salą ir palieka pusnis ---------- */
+function updateBlizzard(dt) {
+  const b = run.bliz; if (!b) return;
+  const R = run.rules.blizzard, p = run.p;
+  b.t -= dt;
+  if (b.phase === 'calm' && b.t <= 0) {
+    b.phase = 'warn'; b.t = R.warn || 3; b.dir = R.dir || (b.n % 2 ? -1 : 1);
+    toast(`Artėja pūga iš ${b.dir > 0 ? 'vakarų' : 'rytų'}! Ji užpustys takus naujomis pusnimis.`, 'slow'); Sound.play('wind');
+  } else if (b.phase === 'warn' && b.t <= 0) {
+    b.phase = 'storm'; b.x = b.dir > 0 ? -R.width : run.W + R.width;
+  } else if (b.phase === 'storm') {
+    b.x += b.dir * R.speed * dt;
+    const x0 = Math.floor(b.x - R.width / 2), x1 = Math.floor(b.x + R.width / 2);
+    // vėjas nupučia sniegą nuo ledo, o ant grindų supusto pusnis ne visur, o lopais
+    for (let x = Math.max(0, x0); x <= Math.min(run.W - 1, x1); x++) for (let y = 0; y < run.H; y++) if (raw(x, y) !== '~' && hash(x, y, 100 + b.n) < 0.45) addSnow(x, y, R.snow * dt);
+    if (Math.abs(p.rx + 0.5 - b.x) < R.width / 2) state.warmth -= dt * CONFIG.stormChill;
+    if ((b.dir > 0 && b.x > run.W + R.width) || (b.dir < 0 && b.x < -R.width)) { b.phase = 'calm'; b.t = R.every; b.n++; }
+  }
+}
+
+const api = {
+  get run() { return run; }, state, CONFIG, LEVELS, ISLANDS, tileAt: (x, y) => tileAt(x, y), steer: null,
+  setTile(x, y, c) { if (run) run.grid[y][x] = c; }, addSnow: (x, y, n) => run && addSnow(x, y, n), addMinutes, toast, hit: (n, m, s) => run && hit(n, m, s),
+};
+
+/* ---------- Atnaujinimas ---------- */
+let hudTick = 0;
+function update(dt) {
+  if (state.paused) return;
+  hudTick += dt; if (hudTick > 0.25) { hudTick = 0; updateHud(); if (run) $('btn-back').hidden = !canLeave(); }
+  if (state.scene !== 'level' || !run) return;
+  const p = run.p;
+  let drain = CONFIG.warmthDrain + (run.rules.dark ? CONFIG.darkDrainExtra : 0);
+  const fireNear = run.fires.some(f => Math.hypot(f[0] - p.rx, f[1] - p.ry) <= CONFIG.fireRadius + 0.3);
+  if (fireNear) { drain = -CONFIG.fireWarmth; if (!run.fireTold) { run.fireTold = true; toast('Laužas šildo ir tirpdo pusnis aplink.', 'good'); } }
+  state.warmth = Math.min(100, state.warmth - dt * drain);
+  if (state.warmth <= 0) { state.warmth = 0; updateHud(); return freeze(); }
+  run.time += dt;
+  p.inv = Math.max(0, p.inv - dt); p.stun = Math.max(0, p.stun - dt);
+  run.shake = Math.max(0, run.shake - dt);
+
+  if (p.fall) {
+    p.fall += dt;
+    if (p.fall > 0.7) { state.falls++; resetLevelMap(); addMinutes(CONFIG.fallPenalty, run.L.theme === 'bridges' ? 'Tiltas sugriuvo po kojomis' : 'Įkritai'); p.inv = 1; }
+  } else if (p.stun <= 0) movePlayer(dt);
+  if (!run || state.scene !== 'level') return;
+
+  updateGrinch(dt);
+  updateDrips(dt);
+  if (!run || state.scene !== 'level') return;
+  updateBlizzard(dt);
+  for (const f of run.prints) f.t += dt;
+  run.prints = run.prints.filter(f => f.t < 6);
+
+  for (const w of run.wisps) {
+    w.t += dt;
+    const len = Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1]);
+    const ph = (w.t * w.speed) % (2 * len), d = ph < len ? ph : 2 * len - ph;
+    w.x = w.a[0] + (w.b[0] - w.a[0]) * d / len; w.y = w.a[1] + (w.b[1] - w.a[1]) * d / len;
+    if (Math.hypot(w.x - p.rx, w.y - p.ry) < 0.6 && !p.fall) hit(CONFIG.wispPenalty, 'Žiburėlis tave suklaidino ir nunešė atgal', true);
+  }
+
+  const ic = run.rules.icicles;
+  if (ic) {
+    run.iceTimer -= dt;
+    if (run.iceTimer <= 0) {
+      run.iceTimer = ic.every * (0.7 + Math.random() * 0.6);
+      for (let tries = 0; tries < 12; tries++) {
+        const x = p.x + Math.round((Math.random() * 2 - 1) * ic.range), y = p.y + Math.round((Math.random() * 2 - 1) * ic.range);
+        const t = tileAt(x, y);
+        if ((t === '.' || t === '~') && !(x === run.start[0] && y === run.start[1]) && !run.icicles.some(i => i.x === x && i.y === y)) { run.icicles.push({ x, y, t: 0, warn: ic.warn }); break; }
+      }
+    }
+    for (const i of run.icicles) {
+      i.t += dt;
+      if (!i.hit && i.t >= i.warn) {
+        i.hit = true;
+        for (let k = 0; k < 10; k++) run.parts.push({ x: i.x + 0.5, y: i.y + 0.6, vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 4, life: 0.5, col: '#dff6ff' });
+        addSnow(i.x, i.y, 0.5);
+        if (Math.hypot(p.rx - i.x, p.ry - i.y) < 0.55) hit(CONFIG.iciclePenalty, 'Varveklis pataikė');
+      }
+    }
+    run.icicles = run.icicles.filter(i => i.t < i.warn + 0.3);
+  }
+  for (const c of run.crumbles) c.t += dt;
+  run.crumbles = run.crumbles.filter(c => c.t < 0.6);
+  for (const q of run.parts) { q.x += q.vx * dt; q.y += q.vy * dt; q.vy += 6 * dt; q.life -= dt; }
+  run.parts = run.parts.filter(q => q.life > 0);
+  Trikdziai.emit('onUpdate', api, dt);
+}
+
+/* ---------- Piešimas ---------- */
+const THEMES = {
+  lake:      { floor: '#e3ecfa', fleck: '#ffffff', shade: '#c7d5ec', bg: '#cfe0f4', wall: 'rock', snow: true },
+  forest:    { floor: '#cfdbef', fleck: '#f3f7ff', shade: '#aebfdc', bg: '#0e2a22', wall: 'tree', snow: true },
+  roots:     { floor: '#5a4636', fleck: '#6d5643', shade: '#47372b', bg: '#1a120c', wall: 'roots' },
+  bridges:   { floor: '#bcd8ee', fleck: '#e9f6ff', shade: '#8fb6d6', bg: '#060a18', wall: 'rock', snow: true },
+  snowfield: { floor: '#eef3fb', fleck: '#ffffff', shade: '#d2ddef', bg: '#dfe9f8', wall: 'rock', snow: true },
+  cellar:    { floor: '#6b5a4a', fleck: '#7b6855', shade: '#594a3d', bg: '#21170f', wall: 'planks' },
+  aurora:    { floor: '#24305a', fleck: '#2f3d70', shade: '#1c2648', bg: '#0b1230', wall: 'crystal', snow: true },
+  cave:      { floor: '#3b3552', fleck: '#4a4366', shade: '#2c2740', bg: '#120f1d', wall: 'cave' },
+  icecore:   { floor: '#2b3f5e', fleck: '#36507a', shade: '#22324c', bg: '#0a1224', wall: 'cave' },
+};
+
+function drawWall(x, y, th) {
+  const X = x * TS, Y = y * TS, w = th.wall, h1 = hash(x, y), h2 = hash(x, y, 2);
+  if (w === 'tree') {
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(X + TS / 2 + 3, Y + TS - 6, 17, 6, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#4a3324'; g.fillRect(X + TS / 2 - 3, Y + TS - 13, 6, 10);
+    const sway = (h1 - 0.5) * 4;
+    for (let k = 0; k < 3; k++) {
+      const ww = 21 - k * 5, yy = Y + TS - 10 - k * 11, cx = X + TS / 2 + sway * k / 2;
+      const gr = g.createLinearGradient(cx - ww, 0, cx + ww, 0); gr.addColorStop(0, '#1a4535'); gr.addColorStop(0.55, '#2d6a4f'); gr.addColorStop(1, '#163a2c');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(cx, yy - 19); g.lineTo(cx + ww, yy); g.quadraticCurveTo(cx, yy + 4, cx - ww, yy); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(240,246,255,.9)'; g.beginPath(); g.moveTo(cx - ww * 0.75, yy - 2); g.quadraticCurveTo(cx - ww * 0.3, yy - 7, cx - ww * 0.05, yy - 3); g.quadraticCurveTo(cx - ww * 0.4, yy + 1, cx - ww * 0.75, yy - 2); g.fill();
+    }
+    g.fillStyle = '#f4f8ff'; g.beginPath(); g.moveTo(X + TS / 2 + sway, Y + 1); g.lineTo(X + TS / 2 + sway + 5, Y + 9); g.lineTo(X + TS / 2 + sway - 5, Y + 9); g.fill();
+  } else if (w === 'roots') {
+    g.fillStyle = '#24170f'; g.fillRect(X, Y, TS, TS);
+    g.strokeStyle = '#5a3d27'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(X - 2, Y + 10 + h1 * 20); g.quadraticCurveTo(X + 24, Y + 40 * h2, X + TS + 2, Y + 14 + hash(x, y, 3) * 20); g.stroke();
+    g.strokeStyle = '#3d2919'; g.lineWidth = 3; g.beginPath(); g.moveTo(X + h2 * 30, Y - 2); g.quadraticCurveTo(X + 20, Y + 24, X + 10 + h1 * 30, Y + TS + 2); g.stroke(); g.lineCap = 'butt';
+  } else if (w === 'drift') {
+    g.fillStyle = 'rgba(80,100,140,.22)'; g.beginPath(); g.ellipse(X + TS / 2 + 3, Y + TS - 6, TS / 2, 8, 0, 0, Math.PI * 2); g.fill();
+    const gr = g.createRadialGradient(X + TS / 2 - 8, Y + 12, 4, X + TS / 2, Y + TS / 2, TS * 0.7); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#bccbe4');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(X + 2, Y + TS - 4); g.quadraticCurveTo(X + 4, Y + 8 + h1 * 8, X + TS / 2, Y + 6 + h2 * 6); g.quadraticCurveTo(X + TS - 4, Y + 8, X + TS - 2, Y + TS - 4); g.closePath(); g.fill();
+  } else if (w === 'planks') {
+    g.fillStyle = '#33241a'; g.fillRect(X, Y, TS, TS);
+    for (let i = 0; i < 3; i++) { g.fillStyle = i % 2 ? '#4d3826' : '#56402b'; g.fillRect(X + 1, Y + 2 + i * 15, TS - 2, 13); g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(X + 1, Y + 2 + i * 15, TS - 2, 2); }
+    g.fillStyle = '#8a7a66'; g.fillRect(X + 6, Y + 7, 2, 2); g.fillRect(X + TS - 8, Y + 22, 2, 2);
+  } else if (w === 'crystal') {
+    g.fillStyle = '#121838'; g.fillRect(X, Y, TS, TS);
+    const cols = ['#4b5fb0', '#6a7fd6', '#7f6ad6'];
+    for (let i = 0; i < 3; i++) {
+      const bx = X + 6 + i * 13 + h1 * 4, hh = 22 + hash(x, y, i) * 20;
+      g.fillStyle = cols[i]; g.beginPath(); g.moveTo(bx, Y + TS - 3); g.lineTo(bx + 5, Y + TS - 3 - hh); g.lineTo(bx + 11, Y + TS - 3); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(bx + 5, Y + TS - 3 - hh); g.lineTo(bx + 7, Y + TS - 3); g.lineTo(bx + 5, Y + TS - 3); g.fill();
+    }
+  } else if (w === 'cave') {
+    const gr = g.createLinearGradient(0, Y, 0, Y + TS); gr.addColorStop(0, '#2a2342'); gr.addColorStop(1, '#16122a');
+    g.fillStyle = gr; g.fillRect(X, Y, TS, TS);
+    g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(X + 3, Y + 3, TS - 6, 4);
+    g.fillStyle = '#0f0c1c'; g.beginPath(); g.moveTo(X + 8 + h1 * 20, Y + TS); g.lineTo(X + 12 + h1 * 20, Y + TS - 10); g.lineTo(X + 16 + h1 * 20, Y + TS); g.fill();
+    if (h2 > 0.55) { g.fillStyle = '#4d6b2e'; g.fillRect(X + hash(x, y, 6) * 30 + 4, Y + 30, 8, 3); g.fillStyle = '#6a8f3c'; g.fillRect(X + hash(x, y, 6) * 30 + 6, Y + 29, 4, 2); }
+  } else {
+    g.fillStyle = 'rgba(40,50,80,.25)'; g.beginPath(); g.ellipse(X + TS / 2 + 3, Y + TS - 5, TS / 2 - 3, 6, 0, 0, Math.PI * 2); g.fill();
+    const gr = g.createLinearGradient(X, Y, X + TS, Y + TS); gr.addColorStop(0, '#8090b0'); gr.addColorStop(1, '#4a5674');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(X + 4, Y + TS - 6); g.quadraticCurveTo(X + 2, Y + 14 + h1 * 6, X + TS / 2 - 4, Y + 8 + h2 * 4); g.quadraticCurveTo(X + TS - 2, Y + 8 + h1 * 6, X + TS - 4, Y + TS - 6); g.quadraticCurveTo(X + TS / 2, Y + TS - 2, X + 4, Y + TS - 6); g.fill();
+    g.strokeStyle = 'rgba(30,36,56,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(X + TS / 2, Y + 10 + h2 * 4); g.lineTo(X + TS / 2 + 4 - h1 * 8, Y + TS - 8); g.stroke();
+    g.fillStyle = '#f4f8ff'; g.beginPath(); g.moveTo(X + 7 + h1 * 6, Y + 17); g.quadraticCurveTo(X + TS / 2, Y + 2 + h2 * 4, X + TS - 7, Y + 15 + h1 * 4); g.quadraticCurveTo(X + TS / 2, Y + 14, X + 7 + h1 * 6, Y + 17); g.fill();
+  }
+}
+
+function drawTile(x, y, c, th) {
+  const X = x * TS, Y = y * TS;
+  if (c === '_' || c === '=') {
+    const gr = g.createLinearGradient(0, Y, 0, Y + TS); gr.addColorStop(0, '#0a1430'); gr.addColorStop(1, '#03060f');
+    g.fillStyle = gr; g.fillRect(X, Y, TS, TS);
+    const up = raw(x, y - 1);
+    if (up !== '_' && up !== '=' && up !== '#') { g.fillStyle = th === THEMES.snowfield ? '#9db2d4' : '#2b4570'; g.fillRect(X, Y, TS, 10); g.fillStyle = '#1b2d4d'; g.fillRect(X, Y + 10, TS, 6); }
+    if (c === '=') {
+      const vert = (raw(x, y - 1) !== '_' || raw(x, y + 1) !== '_') && raw(x - 1, y) === '_' && raw(x + 1, y) === '_';
+      g.fillStyle = '#a9cbe6';
+      if (vert) g.fillRect(X + 10, Y, TS - 20, TS); else g.fillRect(X, Y + 10, TS, TS - 20);
+      g.strokeStyle = '#5f86a8'; g.lineWidth = 2;
+      for (let i = 1; i < 4; i++) { g.beginPath(); if (vert) { g.moveTo(X + 10, Y + i * 12); g.lineTo(X + TS - 10, Y + i * 12); } else { g.moveTo(X + i * 12, Y + 10); g.lineTo(X + i * 12, Y + TS - 10); } g.stroke(); }
+      g.fillStyle = 'rgba(255,255,255,.35)'; if (vert) g.fillRect(X + 10, Y, 3, TS); else g.fillRect(X, Y + 10, TS, 3);
+    }
+    return;
+  }
+  g.fillStyle = th.floor; g.fillRect(X, Y, TS, TS);
+  g.fillStyle = `rgba(${hash(x, y, 31) > 0.5 ? '255,255,255' : '0,10,40'},${0.03 + hash(x, y, 32) * 0.05})`; g.fillRect(X, Y, TS, TS);
+  for (let i = 0; i < 6; i++) { g.fillStyle = hash(x, y, i) > 0.5 ? th.fleck : th.shade; g.fillRect(X + hash(x, y, i + 9) * (TS - 4), Y + hash(x, y, i + 19) * (TS - 4), 3, 2); }
+  if (c === '#' || c === 'F') {
+    drawWall(x, y, th);
+    if (c === 'F' && secretRead(run.L)) { g.save(); g.strokeStyle = '#ffe9a8'; g.globalAlpha = 0.85; g.setLineDash([5, 4]); g.lineWidth = 2; g.strokeRect(X + 3, Y + 3, TS - 6, TS - 6); g.restore(); }
+    return;
+  }
+  if (c === 'L') {
+    g.fillStyle = '#6b4a32'; g.fillRect(X + 14, Y + 26, 20, 14); g.fillStyle = '#8a5e3e'; g.beginPath(); g.ellipse(X + 24, Y + 26, 10, 4, 0, 0, Math.PI * 2); g.fill();
+    if (!state.letters[run.L.letter]) { const gl = g.createRadialGradient(X + 24, Y + 18, 2, X + 24, Y + 18, 26); gl.addColorStop(0, 'rgba(255,240,190,.6)'); gl.addColorStop(1, 'rgba(255,240,190,0)'); g.fillStyle = gl; g.fillRect(X - 4, Y - 8, TS + 8, TS + 8); }
+    drawEnvelope(g, X + 24, Y + 17, 0.75);
+  }
+  if (c === '~') {
+    const gr = g.createLinearGradient(X, Y, X + TS, Y + TS);
+    gr.addColorStop(0, th.wall === 'cave' ? '#5d9cc4' : '#9fdcf5'); gr.addColorStop(1, th.wall === 'cave' ? '#3c74a0' : '#6ec0e6');
+    g.fillStyle = gr; g.fillRect(X, Y, TS, TS);
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.5;
+    g.beginPath(); const a = hash(x, y) * 20; g.moveTo(X + 6 + a, Y + 8); g.lineTo(X + 20 + a, Y + 18); g.moveTo(X + 8, Y + 32 + a / 3); g.lineTo(X + 18, Y + 36 + a / 3); g.stroke();
+  }
+  if (c === 'f') { g.fillStyle = 'rgba(150,170,200,.45)'; g.beginPath(); g.ellipse(X + TS / 2, Y + TS / 2, TS / 2 - 4, TS / 2 - 8, 0, 0, Math.PI * 2); g.fill(); }
+  if (c === 'p') {
+    const col = run.tog ? '#b99bff' : '#62e6c4';
+    g.save(); g.shadowColor = col; g.shadowBlur = 14; g.strokeStyle = col; g.lineWidth = 3;
+    g.beginPath(); g.arc(X + TS / 2, Y + TS / 2, 13, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = col; g.globalAlpha = 0.35; g.beginPath(); g.arc(X + TS / 2, Y + TS / 2, 9, 0, Math.PI * 2); g.fill(); g.restore();
+  }
+  if (c === 'A' || c === 'B') {
+    const open = c === 'A' ? run.tog : !run.tog, col = c === 'A' ? '#62e6c4' : '#b99bff';
+    if (open) { g.strokeStyle = col; g.globalAlpha = 0.4; g.lineWidth = 2; g.setLineDash([4, 4]); g.strokeRect(X + 4, Y + 4, TS - 8, TS - 8); g.setLineDash([]); g.globalAlpha = 1; }
+    else { g.save(); g.shadowColor = col; g.shadowBlur = 12; g.fillStyle = col; for (let i = 0; i < 4; i++) g.fillRect(X + 6 + i * 10, Y + 2, 5, TS - 4); g.restore(); }
+  }
+  if (c === 'H') {
+    const open = !run.shards.size;
+    g.fillStyle = '#6b4a32'; g.fillRect(X + 6, Y + 6, TS - 12, TS - 12);
+    if (open) { g.fillStyle = '#0a0606'; g.fillRect(X + 10, Y + 10, TS - 20, TS - 20); g.strokeStyle = '#c9a36b'; g.lineWidth = 3; for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(X + 14, Y + 16 + i * 8); g.lineTo(X + TS - 14, Y + 16 + i * 8); g.stroke(); } }
+    else { g.strokeStyle = '#4a3220'; g.lineWidth = 2; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(X + 6 + i * 9, Y + 6); g.lineTo(X + 6 + i * 9, Y + TS - 6); g.stroke(); } g.fillStyle = '#c9c9d6'; g.fillRect(X + TS / 2 - 5, Y + TS / 2 - 3, 10, 9); g.strokeStyle = '#c9c9d6'; g.beginPath(); g.arc(X + TS / 2, Y + TS / 2 - 4, 4, Math.PI, 0); g.stroke(); }
+  }
+  if (c === 'K') { const gl = g.createRadialGradient(X + 24, Y + 24, 4, X + 24, Y + 24, 40); gl.addColorStop(0, 'rgba(255,220,140,.55)'); gl.addColorStop(1, 'rgba(255,220,140,0)'); g.fillStyle = gl; g.fillRect(X - 16, Y - 16, TS + 32, TS + 32); drawStocking(g, X + 30, Y + 26, 0.26, 0); }
+  if (c === 'U') {
+    const gr = g.createRadialGradient(X + TS / 2, Y + TS / 2, 2, X + TS / 2, Y + TS / 2, TS * 0.7); gr.addColorStop(0, 'rgba(255,240,200,.55)'); gr.addColorStop(1, 'rgba(255,240,200,0)');
+    g.fillStyle = gr; g.fillRect(X - 10, Y - 10, TS + 20, TS + 20);
+    g.strokeStyle = '#c9a36b'; g.lineWidth = 3; g.beginPath(); g.moveTo(X + 14, Y + 4); g.lineTo(X + 14, Y + TS - 4); g.moveTo(X + TS - 14, Y + 4); g.lineTo(X + TS - 14, Y + TS - 4);
+    for (let i = 0; i < 4; i++) { g.moveTo(X + 14, Y + 10 + i * 10); g.lineTo(X + TS - 14, Y + 10 + i * 10); } g.stroke();
+  }
+}
+
+// Pusnis: pūsta balta sniego krūva su mėlynais vėjo raštais. Gylis keičiasi žaidimo metu, todėl piešiama kas kadrą.
+function drawDrift(x, y, depth) {
+  const X = x * TS, Y = y * TS, isD = (a, b) => isDeep(a, b);
+  g.save(); g.globalAlpha = Math.min(1, 0.6 + (depth - CONFIG.deepSnow) * 1.2);
+  const gr = g.createLinearGradient(X, Y, X, Y + TS); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#c7d6f2');
+  const l = isD(x - 1, y) ? 0 : 3, r = isD(x + 1, y) ? 0 : 3, t = isD(x, y - 1) ? 0 : 4, b = isD(x, y + 1) ? 0 : 6;
+  g.fillStyle = '#93abd6'; g.beginPath(); g.roundRect(X + l, Y + t + 3, TS - l - r, TS - t - b, 10); g.fill();
+  g.fillStyle = gr; g.beginPath(); g.roundRect(X + l, Y + t, TS - l - r, TS - t - b, [t && l ? 12 : 0, t && r ? 12 : 0, b && r ? 12 : 0, b && l ? 12 : 0]); g.fill();
+  for (let i = 0; i < 3; i++) {
+    const cx = X + 9 + i * 15 + hash(x, y, 40 + i) * 4, cy = Y + 14 + hash(x, y, 50 + i) * 18;
+    g.fillStyle = 'rgba(120,150,205,.45)'; g.beginPath(); g.ellipse(cx + 1, cy + 4, 9, 4, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(cx, cy, 9, 5, 0, Math.PI, 0); g.fill();
+  }
+  g.strokeStyle = 'rgba(80,115,185,.7)'; g.lineWidth = 1.6; g.beginPath();
+  for (let i = 0; i < 2; i++) { const yy = Y + 30 + i * 8 + hash(x, y, 60 + i) * 3, xx = X + 6 + hash(x, y, 70 + i) * 10; g.moveTo(xx, yy); g.quadraticCurveTo(xx + 7, yy - 5, xx + 14, yy); g.quadraticCurveTo(xx + 21, yy + 5, xx + 28, yy); }
+  g.stroke(); g.restore();
+}
+function drawSnowLayer() {
+  for (let y = 0; y < run.H; y++) for (let x = 0; x < run.W; x++) {
+    const s = run.snow[y * run.W + x]; if (s < 0.04) continue;
+    if (s >= CONFIG.deepSnow) drawDrift(x, y, s);
+    else {
+      // plonas sniegas arba numindžiotas takas
+      g.fillStyle = `rgba(245,250,255,${0.25 + s * 1.2})`; g.fillRect(x * TS, y * TS, TS, TS);
+      g.fillStyle = 'rgba(150,175,215,.35)'; for (let i = 0; i < 4; i++) g.fillRect(x * TS + hash(x, y, 80 + i) * 40, y * TS + hash(x, y, 90 + i) * 40, 4, 2);
+    }
+  }
+  for (const f of run.prints) {
+    g.fillStyle = `rgba(90,115,165,${0.45 * (1 - f.t / 6)})`;
+    g.beginPath(); g.ellipse(f.x * TS + f.side * 5, f.y * TS, f.deep ? 5 : 3.5, f.deep ? 3.5 : 2.5, 0, 0, Math.PI * 2); g.fill();
+  }
+}
+
+function drawFire(x, y) {
+  const cx = (x + 0.5) * TS, cy = (y + 0.5) * TS, t = run.time;
+  const gl = g.createRadialGradient(cx, cy, 4, cx, cy, TS * (CONFIG.fireRadius + 0.6));
+  gl.addColorStop(0, 'rgba(255,190,90,.35)'); gl.addColorStop(1, 'rgba(255,150,60,0)');
+  g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, TS * (CONFIG.fireRadius + 0.6), 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#5a4a4a'; for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; g.beginPath(); g.ellipse(cx + Math.cos(a) * 15, cy + 8 + Math.sin(a) * 7, 5, 4, 0, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = '#6b4a32'; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(cx - 12, cy + 12); g.lineTo(cx + 10, cy + 2); g.moveTo(cx + 12, cy + 12); g.lineTo(cx - 10, cy + 2); g.stroke(); g.lineCap = 'butt';
+  for (const [col, w, h, sp] of [['#ff7a2e', 11, 24, 7], ['#ffb43a', 8, 17, 9], ['#fff1b0', 4, 9, 11]]) {
+    const fl = Math.sin(t * sp) * 2;
+    g.fillStyle = col; g.beginPath(); g.moveTo(cx - w, cy + 6); g.quadraticCurveTo(cx - w, cy - h * 0.4, cx + fl, cy - h + fl); g.quadraticCurveTo(cx + w, cy - h * 0.4, cx + w, cy + 6); g.closePath(); g.fill();
+  }
+}
+
+// Grinčas lenktynėse: kūnas su ilgomis kojomis ir galva iš portreto
+function drawGrinchRunner(gr) {
+  const run_ = gr.mode === 'run' || (gr.mode === 'guard' && !(gr.tired > 0)), fl = gr.face === 'left' ? -1 : 1;
+  const wob = gr.icy ? Math.sin(gr.t * 11) * 0.35 : 0;
+  const cx = (gr.x + 0.5) * TS, base = (gr.y + 0.5) * TS + 14, step = run_ && !gr.icy ? Math.sin(gr.t * 16) : 0;
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(cx, base + 6, 14, 4, 0, 0, Math.PI * 2); g.fill();
+  g.save(); g.translate(cx, base); g.rotate(wob);
+  g.strokeStyle = '#4c7a2c'; g.lineWidth = 4; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-4, -10); g.lineTo(-6 - step * 6, 4); g.moveTo(4, -10); g.lineTo(6 + step * 6, 4); g.stroke();
+  g.fillStyle = '#8a5a8f'; g.beginPath(); g.roundRect(-9, -22, 18, 14, 5); g.fill();
+  g.strokeStyle = '#5f8f3a'; g.lineWidth = 3.5;
+  const arm = gr.icy ? -14 : (run_ ? step * 6 - 4 : 2);
+  g.beginPath(); g.moveTo(-8, -18); g.lineTo(-16, -18 + arm); g.moveTo(8, -18); g.lineTo(16, -18 - arm); g.stroke(); g.lineCap = 'butt';
+  g.restore();
+  drawGrinch(g, cx + fl * 1, base - 30 + (run_ ? Math.abs(step) * -2 : 0), 0.72);
+  if (gr.stun > 0) for (let i = 0; i < 3; i++) { const a = gr.t * 6 + i * 2.1; drawStar(g, cx + Math.cos(a) * 16, base - 50 + Math.sin(a) * 5, 4, '#ffe14a', false); }
+  if (gr.tired > 0) { g.fillStyle = '#9ad0ff'; for (let i = 0; i < 3; i++) { const a = gr.t * 3 + i * 2.1; g.beginPath(); g.ellipse(cx + Math.cos(a) * 18, base - 40 + Math.sin(a) * 4 + ((gr.t * 30 + i * 9) % 14), 2.5, 4, 0, 0, Math.PI * 2); g.fill(); } }
+  if (gr.icy && run_) { g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '800 13px Nunito, sans-serif'; g.textAlign = 'center'; g.fillText('slysta!', cx, base - 52); g.textAlign = 'left'; }
+  if (gr.mode === 'wait') {
+    const n = Math.ceil(gr.wait);
+    g.fillStyle = '#ffe14a'; g.strokeStyle = 'rgba(20,30,10,.8)'; g.lineWidth = 4; g.font = '900 26px Nunito, sans-serif'; g.textAlign = 'center';
+    g.strokeText(n > 0 ? String(n) : '!', cx, base - 52); g.fillText(n > 0 ? String(n) : '!', cx, base - 52); g.textAlign = 'left';
+  }
+}
+// Grinčo numatytas kelias: žali taškeliai iki šukės
+function drawGrinchPath(gr) {
+  if (gr.mode === 'sulk' || gr.mode === 'guard' || !gr.target) return;
+  const pts = gr.mode === 'wait' ? [] : gr.path;
+  g.fillStyle = 'rgba(120,200,80,.55)';
+  pts.forEach(([x, y], i) => { if (i % 1) return; g.beginPath(); g.arc((x + 0.5) * TS, (y + 0.5) * TS, 3, 0, Math.PI * 2); g.fill(); });
+  const [tx, ty] = gr.target;
+  g.strokeStyle = 'rgba(120,200,80,.85)'; g.lineWidth = 2; g.setLineDash([4, 4]); g.beginPath(); g.arc((tx + 0.5) * TS, (ty + 0.5) * TS, 20 + Math.sin(run.time * 6) * 2, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+}
+
+function drawDrips() {
+  for (const d of run.drips) {
+    if (d.st === 'gone') continue;
+    const cx = (d.x + 0.5) * TS, floorY = (d.y + 0.5) * TS + 12;
+    const k = d.st === 'shake' ? Math.min(1, d.t / CONFIG.dripDelay) : d.st === 'fall' ? 1 : 0;
+    // šešėlis ant grindų auga, kai varveklis dreba
+    g.fillStyle = `rgba(0,10,30,${0.18 + k * 0.4})`; g.beginPath(); g.ellipse(cx, floorY, 7 + k * 10, 3 + k * 4, 0, 0, Math.PI * 2); g.fill();
+    if (d.st === 'shake') { g.strokeStyle = `rgba(255,120,100,${0.4 + 0.4 * Math.sin(run.time * 20)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, floorY, 18, 8, 0, 0, Math.PI * 2); g.stroke(); }
+    const jx = d.st === 'shake' ? Math.sin(d.t * 70) * (1.5 + k * 2.5) : 0;
+    const top = d.y * TS - 14, drop = d.st === 'fall' ? (d.t / CONFIG.dripFall) * (floorY - top - 26) : 0;
+    g.save(); g.translate(cx + jx, top + drop);
+    g.fillStyle = '#9fc4e0'; g.fillRect(-12, -4, 24, 5);
+    for (const [ox, len, w] of [[-7, 18, 4], [0, 28, 6], [7, 14, 4]]) {
+      const lg = g.createLinearGradient(0, 0, 0, len); lg.addColorStop(0, '#eaf8ff'); lg.addColorStop(1, '#8fc6ea');
+      g.fillStyle = lg; g.beginPath(); g.moveTo(ox - w, 0); g.lineTo(ox + w, 0); g.lineTo(ox, len); g.closePath(); g.fill();
+    }
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(-2, 2, 1.5, 14);
+    g.restore();
+  }
+}
+function drawBlizzard() {
+  const b = run.bliz; if (!b) return;
+  const R = run.rules.blizzard;
+  if (b.phase === 'warn') {
+    const a = 0.5 + Math.sin(run.time * 10) * 0.4, x = b.dir > 0 ? 18 : 702;
+    g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath();
+    for (const yy of [150, 264, 378]) { g.moveTo(x, yy - 16); g.lineTo(x + b.dir * 22, yy); g.lineTo(x, yy + 16); }
+    g.fill();
+    g.fillStyle = `rgba(230,240,255,${0.12 + a * 0.1})`; g.fillRect(b.dir > 0 ? 0 : 690, 0, 30, 528);
+  }
+  if (b.phase !== 'storm') return;
+  const cx = b.x * TS, w = R.width * TS;
+  const gr = g.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
+  gr.addColorStop(0, 'rgba(235,243,255,0)'); gr.addColorStop(0.5, 'rgba(235,243,255,.7)'); gr.addColorStop(1, 'rgba(235,243,255,0)');
+  g.fillStyle = gr; g.fillRect(cx - w / 2, 0, w, 528);
+  g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 2;
+  for (let i = 0; i < 70; i++) {
+    const yy = (hash(i, 3) * 528 + run.time * 40 * (1 + hash(i, 4))) % 528, xx = cx + (hash(i, 5) - 0.5) * w + ((run.time * 300 * b.dir + i * 37) % 60);
+    g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx + b.dir * (14 + hash(i, 6) * 18), yy + 3); g.stroke();
+  }
+}
+
+function drawBlock(x, y) {
+  const cx = (x + 0.5) * TS, cy = (y + 0.5) * TS;
+  g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(cx, cy + 16, 18, 5, 0, 0, Math.PI * 2); g.fill();
+  const gr = g.createRadialGradient(cx - 6, cy - 8, 3, cx, cy, 22); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#bccbe4');
+  g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, 19, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(160,180,210,.6)'; g.beginPath(); g.arc(cx + 6, cy + 5, 3, 0, Math.PI * 2); g.arc(cx - 7, cy + 8, 2, 0, Math.PI * 2); g.fill();
+}
+
+function drawExit(x, y) {
+  const X = x * TS, Y = y * TS;
+  g.fillStyle = '#6b4a32'; g.fillRect(X + 21, Y + 14, 6, 30);
+  g.fillStyle = '#8a5e3e'; g.beginPath(); g.moveTo(X + 8, Y + 8); g.lineTo(X + 36, Y + 8); g.lineTo(X + 42, Y + 15); g.lineTo(X + 36, Y + 22); g.lineTo(X + 8, Y + 22); g.fill();
+  g.fillStyle = '#f4e3c8'; g.font = '700 9px "Alegreya Sans", sans-serif'; g.fillText('ATGAL', X + 10, Y + 18);
+}
+
+function drawWisp(w) {
+  const cx = (w.x + 0.5) * TS, cy = (w.y + 0.5) * TS + Math.sin(run.time * 4 + w.a[0]) * 4;
+  const gr = g.createRadialGradient(cx, cy, 2, cx, cy, 24);
+  gr.addColorStop(0, 'rgba(240,230,255,.95)'); gr.addColorStop(0.4, 'rgba(190,160,255,.55)'); gr.addColorStop(1, 'rgba(150,120,255,0)');
+  g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, 24, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#2a1d4a'; g.fillRect(cx - 5, cy - 3, 3, 4); g.fillRect(cx + 2, cy - 3, 3, 4);
+}
+
+const vignette = document.createElement('canvas'); vignette.width = 720; vignette.height = 528;
+{ const v = vignette.getContext('2d'), gr = v.createRadialGradient(360, 264, 200, 360, 264, 470); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,10,.42)'); v.fillStyle = gr; v.fillRect(0, 0, 720, 528); }
+function buildBg(th) {
+  g = bgx; g.clearRect(0, 0, 720, 528); g.fillStyle = th.bg; g.fillRect(0, 0, 720, 528);
+  const solid = c => c === '#' || c === 'F';
+  for (let y = 0; y < run.grid.length; y++) for (let x = 0; x < run.grid[y].length; x++) { const c = run.grid[y][x]; if (!solid(c)) drawTile(x, y, c, th); }
+  // šešėliai prie sienų
+  for (let y = 0; y < run.grid.length; y++) for (let x = 0; x < run.grid[y].length; x++) {
+    const c = run.grid[y][x]; if (solid(c) || c === '_' || c === '=') continue;
+    const X = x * TS, Y = y * TS;
+    if (solid(raw(x, y - 1))) { const gr = g.createLinearGradient(0, Y, 0, Y + 16); gr.addColorStop(0, 'rgba(10,20,45,.32)'); gr.addColorStop(1, 'rgba(10,20,45,0)'); g.fillStyle = gr; g.fillRect(X, Y, TS, 16); }
+    if (solid(raw(x - 1, y))) { const gr = g.createLinearGradient(X, 0, X + 10, 0); gr.addColorStop(0, 'rgba(10,20,45,.22)'); gr.addColorStop(1, 'rgba(10,20,45,0)'); g.fillStyle = gr; g.fillRect(X, Y, 10, TS); }
+  }
+  for (let y = 0; y < run.grid.length; y++) for (let x = 0; x < run.grid[y].length; x++) { const c = run.grid[y][x]; if (solid(c)) drawTile(x, y, c, th); }
+  g = gMain;
+}
+const dark = document.createElement('canvas'); dark.width = 720; dark.height = 528; const dg = dark.getContext('2d');
+
+function render() {
+  if (state.scene === 'kojine') return renderKojine();
+  if (state.scene !== 'level' || !run) return;
+  const th = THEMES[run.L.theme];
+  g.save();
+  g.fillStyle = th.bg; g.fillRect(0, 0, cv.width, cv.height);
+  if (run.shake) g.translate((Math.random() - 0.5) * 8, (Math.random() - 0.5) * 8);
+  if (run.dirty) { run.dirty = false; buildBg(th); }
+  g.drawImage(bgc, 0, 0);
+  drawSnowLayer();
+  for (const f of run.fires) drawFire(f[0], f[1]);
+  if (run.grinch) drawGrinchPath(run.grinch);
+  // įskilęs tiltas po kojomis
+  if (raw(run.p.x, run.p.y) === '=') { const X = run.p.x * TS, Y = run.p.y * TS; g.strokeStyle = '#2b4b6b'; g.lineWidth = 2; g.beginPath(); g.moveTo(X + 14, Y + 16); g.lineTo(X + 24, Y + 26); g.lineTo(X + 30, Y + 22); g.lineTo(X + 36, Y + 32); g.stroke(); }
+  // ledo žybsniai
+  for (let i = 0; i < 6; i++) { const k = Math.floor(run.time * 1.5) * 7 + i, x = Math.floor(hash(k, 1) * 15), y = Math.floor(hash(k, 2) * 11); if (raw(x, y) !== '~') continue; const a = Math.sin((run.time * 1.5 % 1) * Math.PI); const cx = x * TS + 10 + hash(k, 3) * 28, cy = y * TS + 10 + hash(k, 4) * 28; g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = 1.5; g.beginPath(); g.moveTo(cx - 4, cy); g.lineTo(cx + 4, cy); g.moveTo(cx, cy - 4); g.lineTo(cx, cy + 4); g.stroke(); }
+  for (const c of run.crumbles) { const k = c.t / 0.6; g.fillStyle = `rgba(169,203,230,${1 - k})`; for (let i = 0; i < 6; i++) g.fillRect(c.x * TS + 6 + i * 6, c.y * TS + 14 + k * 40 + (i % 2) * 8, 5, 5); }
+  if (run.exit && exitOpen()) drawExit(run.exit[0], run.exit[1]);
+  for (const k of run.shards.keys()) {
+    if (run.hidden.has(k) && !secretRead(run.L)) continue;
+    const [x, y] = k.split(',').map(Number);
+    if (run.hidden.has(k)) g.globalAlpha = 0.55 + Math.sin(run.time * 4) * 0.25;
+    drawShardShape(g, (x + 0.5) * TS, (y + 0.5) * TS + Math.sin(run.time * 3 + x) * 3, 1, Math.sin(run.time * 2 + y) * 0.4);
+    g.globalAlpha = 1;
+  }
+  for (const i of run.icicles) {
+    const k = Math.min(1, i.t / i.warn);
+    g.fillStyle = `rgba(0,0,0,${0.15 + k * 0.4})`; g.beginPath(); g.ellipse((i.x + 0.5) * TS, (i.y + 0.75) * TS, 6 + k * 12, 3 + k * 5, 0, 0, Math.PI * 2); g.fill();
+    if (k > 0.75 && !i.hit) { const fy = (i.y + 0.75) * TS - (1 - (k - 0.75) / 0.25) * 140; g.fillStyle = '#dff6ff'; g.beginPath(); g.moveTo((i.x + 0.5) * TS - 6, fy - 26); g.lineTo((i.x + 0.5) * TS + 6, fy - 26); g.lineTo((i.x + 0.5) * TS, fy); g.fill(); }
+  }
+  // žaidėjas
+  const p = run.p;
+  g.save();
+  if (p.inv > 0 && Math.floor(p.inv * 12) % 2) g.globalAlpha = 0.45;
+  if (p.fall) { const s = Math.max(0, 1 - p.fall / 0.7); g.translate((p.rx + 0.5) * TS, (p.ry + 0.5) * TS); g.rotate(p.fall * 6); g.scale(s, s); drawElf(g, 0, 0, 1, state.player, p.face); }
+  else {
+    const inDrift = isDeep(p.x, p.y), sink = inDrift ? 6 : 0;
+    drawElf(g, (p.rx + 0.5) * TS, (p.ry + 0.5) * TS + sink, 1, state.player, p.face, { bob: p.moving ? Math.sin(run.time * (inDrift ? 8 : 20)) * 1.5 : 0, noShadow: inDrift });
+    if (inDrift) { const cx = (p.rx + 0.5) * TS, cy = (p.ry + 0.5) * TS + sink + 12; g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(cx, cy, 16, 7, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(120,150,205,.5)'; g.beginPath(); g.ellipse(cx, cy + 3, 14, 3, 0, 0, Math.PI); g.fill(); }
+  }
+  g.restore();
+  for (const q of run.parts) { g.fillStyle = q.col; g.globalAlpha = Math.max(0, q.life); g.fillRect(q.x * TS, q.y * TS, 3, 3); }
+  g.globalAlpha = 1;
+  if (run.rules.dark) {
+    const r = run.rules.dark * TS * (state.player.item === 'lantern' ? 1.12 : 1), px = (p.rx + 0.5) * TS, py = (p.ry + 0.5) * TS;
+    dg.globalCompositeOperation = 'source-over'; dg.clearRect(0, 0, 720, 528);
+    dg.fillStyle = 'rgba(3,6,14,.97)'; dg.fillRect(0, 0, 720, 528);
+    dg.globalCompositeOperation = 'destination-out';
+    const gr = dg.createRadialGradient(px, py, r * 0.35, px, py, r * (1 + Math.sin(run.time * 5) * 0.03));
+    gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    dg.fillStyle = gr; dg.beginPath(); dg.arc(px, py, r * 1.05, 0, Math.PI * 2); dg.fill();
+    if (run.up) { const ux = (run.up[0] + 0.5) * TS, uy = (run.up[1] + 0.5) * TS, ug = dg.createRadialGradient(ux, uy, 4, ux, uy, TS); ug.addColorStop(0, 'rgba(0,0,0,.8)'); ug.addColorStop(1, 'rgba(0,0,0,0)'); dg.fillStyle = ug; dg.fillRect(ux - TS, uy - TS, TS * 2, TS * 2); }
+    g.drawImage(dark, 0, 0);
+    g.globalAlpha = 0.35; for (const k of run.shards.keys()) { if (run.hidden.has(k) && !secretRead(run.L)) continue; const [x, y] = k.split(',').map(Number); const gl = g.createRadialGradient((x + .5) * TS, (y + .5) * TS, 2, (x + .5) * TS, (y + .5) * TS, 26); gl.addColorStop(0, 'rgba(255,207,90,.8)'); gl.addColorStop(1, 'rgba(255,207,90,0)'); g.fillStyle = gl; g.fillRect(x * TS - 2, y * TS - 2, TS + 4, TS + 4); } g.globalAlpha = 1;
+  }
+  for (const w of run.wisps) drawWisp(w);
+  if (run.grinch) drawGrinchRunner(run.grinch);
+  drawDrips();
+  drawBlizzard();
+  if (th.snow) { g.fillStyle = 'rgba(255,255,255,.85)'; for (const f of run.flakes) { f.y += f.s * 0.6; f.x += Math.sin(run.time + f.w) * 0.4 + 0.2; if (f.y > 528) { f.y = -4; f.x = Math.random() * 720; } if (f.x > 720) f.x = 0; g.beginPath(); g.arc(f.x, f.y, f.s * 0.8, 0, Math.PI * 2); g.fill(); } }
+  g.drawImage(vignette, 0, 0);
+  Trikdziai.emit('onDraw', api, g);
+  g.restore();
+}
+
+/* ---------- Pranešimai ---------- */
+let toastTimer = 0;
+function toast(msg, kind) {
+  const t = $('toast');
+  if (!msg) { t.hidden = true; return; }
+  t.textContent = msg; t.className = 'toast' + (kind ? ' ' + kind : ''); t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2400);
+}
+
+/* ========================= KOJINĖS SALA ========================= */
+const kcv = $('koj-cv'), kg = kcv.getContext('2d');
+let koj = null;
+function drawStocking(g2, x, y, s, shake) {
+  g2.save(); g2.translate(x, y); g2.rotate(Math.sin(shake * 40) * 0.25 * Math.min(1, shake)); g2.scale(s, s);
+  g2.strokeStyle = '#d9c9a8'; g2.lineWidth = 3; g2.beginPath(); g2.moveTo(0, -70); g2.lineTo(0, -50); g2.stroke();
+  g2.fillStyle = '#b3263a'; g2.beginPath();
+  g2.moveTo(-34, -50); g2.lineTo(34, -50); g2.lineTo(34, 40); g2.quadraticCurveTo(34, 78, -6, 78); g2.lineTo(-58, 78); g2.quadraticCurveTo(-82, 78, -82, 58); g2.quadraticCurveTo(-82, 40, -58, 38); g2.lineTo(-34, 38); g2.closePath(); g2.fill();
+  g2.fillStyle = '#e9edf5'; g2.fillRect(-40, -62, 80, 22);
+  g2.fillStyle = '#2f7a3c'; for (let i = 0; i < 4; i++) g2.fillRect(-28 + i * 16, -10 + (i % 2) * 22, 8, 8);
+  g2.fillStyle = '#e9edf5'; g2.beginPath(); g2.arc(-62, 62, 12, 0, Math.PI * 2); g2.fill();
+  g2.restore();
+}
+function openKojine() {
+  run = null;
+  koj = { t: 0, flying: [], inside: state.stocking.inside, shake: 0, star: 0, phase: state.stocking.shaken ? 'done' : 'fill', loose: [] };
+  for (let i = koj.inside; i < 12; i++) koj.loose.push({ i, x: 90 + (i % 6) * 70, y: 80 + Math.floor(i / 6) * 70 });
+  show('kojine'); state.paused = false;
+  updateKojUi();
+  if (!state.stocking.visited) {
+    state.stocking.visited = true;
+    dialog([
+      { who: 'narrator', text: 'Maža sala jūros viduryje. Ant seno ąžuolo šakos kabo didelė raudona kojinė, lygiai tokia, kokią aprašė Kalėdų Senelis.' },
+      { who: 'player', text: 'Dvylika šukių. Jei kojinė tikrai sujungia tai, kas sudaužyta, dabar pats metas tai patikrinti.' },
+    ]);
+  }
+}
+function updateKojUi() {
+  $('koj-here').textContent = `Kojinėje: ${koj.inside}/12`;
+  $('btn-koj-put').disabled = koj.phase !== 'fill' || !koj.loose.length;
+  $('btn-koj-shake').disabled = koj.phase !== 'fill' || koj.inside < 12 || koj.flying.length > 0;
+  $('koj-hint').textContent = koj.phase === 'fill' ? (koj.inside < 12 ? 'Spustelk šukes, kad jas įdėtum į kojinę, arba sudėk visas iš karto.' : 'Visos šukės kojinėje. Papurtyk ją!') : 'Žvaigždė vėl šviečia.';
+}
+function putShard(sh) {
+  koj.loose = koj.loose.filter(s => s !== sh);
+  koj.flying.push({ ...sh, t: 0, sx: sh.x, sy: sh.y });
+  Sound.play('push'); updateKojUi();
+}
+kcv.addEventListener('click', e => {
+  if (!koj || koj.phase !== 'fill' || state.paused) return;
+  const r = kcv.getBoundingClientRect(), x = (e.clientX - r.left) * kcv.width / r.width, y = (e.clientY - r.top) * kcv.height / r.height;
+  const sh = koj.loose.find(s => Math.hypot(s.x - x, s.y - y) < 30); if (sh) putShard(sh);
+});
+$('btn-koj-put').onclick = () => { koj.loose.slice().forEach((s, i) => setTimeout(() => koj && koj.phase === 'fill' && koj.loose.includes(s) && putShard(s), i * 120)); };
+$('btn-koj-shake').onclick = () => { koj.phase = 'shake'; koj.shake = 0.001; Sound.play('shake'); updateKojUi(); };
+$('btn-koj-back').onclick = () => { if (koj && koj.phase === 'shake') return; show('hub'); state.selected = 'kojine'; state.paused = false; renderHub(); };
+
+function updateKojine(dt) {
+  if (!koj) return;
+  koj.t += dt;
+  for (const f of koj.flying) f.t += dt * 1.8;
+  const landed = koj.flying.filter(f => f.t >= 1);
+  if (landed.length) { koj.inside += landed.length; state.stocking.inside = koj.inside; koj.flying = koj.flying.filter(f => f.t < 1); Sound.play('shard'); updateKojUi(); }
+  if (koj.phase === 'shake') {
+    koj.shake += dt;
+    if (koj.shake > 1.6) { koj.phase = 'star'; koj.star = 0.001; Sound.play('star'); }
+  } else if (koj.phase === 'star') {
+    koj.star += dt;
+    if (koj.star > 2.2 && !koj.told) { koj.told = true; state.stocking.shaken = true; updateKojUi(); starStory(); }
+  }
+}
+function renderKojine() {
+  if (!koj) return;
+  const W = kcv.width, H = kcv.height, t = koj.t;
+  const bg = kg.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0b1533'); bg.addColorStop(1, '#1c2f5c');
+  kg.fillStyle = bg; kg.fillRect(0, 0, W, H);
+  for (let i = 0; i < 60; i++) { kg.fillStyle = `rgba(255,255,255,${0.3 + 0.4 * Math.abs(Math.sin(t + i))})`; kg.fillRect(hash(i, 1) * W, hash(i, 2) * H * 0.6, 1.6, 1.6); }
+  kg.fillStyle = '#dfe9f8'; kg.beginPath(); kg.ellipse(W / 2, H + 40, W * 0.7, 140, 0, 0, Math.PI * 2); kg.fill();
+  // ąžuolas
+  kg.strokeStyle = '#4a3222'; kg.lineWidth = 26; kg.beginPath(); kg.moveTo(150, H); kg.lineTo(170, 200); kg.stroke();
+  kg.lineWidth = 12; kg.beginPath(); kg.moveTo(168, 230); kg.quadraticCurveTo(320, 150, 560, 170); kg.stroke();
+  kg.fillStyle = '#eef4ff'; kg.fillRect(240, 174, 300, 5);
+  const sx = 470, sy = 280;
+  if (koj.phase !== 'star' && koj.phase !== 'done') drawStocking(kg, sx, sy, 1.05, koj.phase === 'shake' ? koj.shake : 0);
+  else {
+    drawStocking(kg, sx, sy, 1.05, 0);
+    const k = koj.phase === 'done' ? 1 : Math.min(1, koj.star / 1.6), yy = sy - 120 - k * 70;
+    const halo = kg.createRadialGradient(sx, yy, 4, sx, yy, 160 * k + 20); halo.addColorStop(0, 'rgba(255,220,130,.75)'); halo.addColorStop(1, 'rgba(255,220,130,0)');
+    kg.fillStyle = halo; kg.fillRect(0, 0, W, H);
+    drawStar(kg, sx, yy, 16 + k * 34, '#ffcf5a');
+  }
+  for (const s of koj.loose) drawShardShape(kg, s.x, s.y + Math.sin(t * 3 + s.i) * 4, 1.3, Math.sin(t * 2 + s.i) * 0.4);
+  for (const f of koj.flying) { const k = Math.min(1, f.t), x = f.sx + (sx - f.sx) * k, y = f.sy + (sy - 60 - f.sy) * k - Math.sin(k * Math.PI) * 80; drawShardShape(kg, x, y, 1.3 * (1 - k * 0.5), f.t * 8); }
+  if (koj.phase === 'shake') for (let i = 0; i < 6; i++) drawShardShape(kg, sx + Math.sin(t * 30 + i) * 30, sy - 40 + Math.cos(t * 25 + i) * 30, 0.5, t * 10, true);
+}
+
+function starStory() {
+  dialog([
+    { who: 'narrator', text: 'Šukės kojinėje sušyla, sužvanga ir susilieja. Iš kojinės pakyla kelrodė žvaigždė, ir jos šviesoje, kaip sapne, ima rodytis tai, kas nutiko prieš penkiasdešimt metų.' },
+    { who: 'narrator', text: 'Ant Ledinio kalno gyveno mažas žalias padarėlis. Jis neturėjo nei šeimos, nei draugų, tik olą ir iš sniego nulipdytą eglutę.' },
+    { who: 'narrator', text: 'Vieną žiemą jis parašė laišką Kalėdų Seneliui: „Man nereikia dovanų. Tik kad kas nors ateitų per Kūčias.“' },
+    { who: 'santa', text: 'Tą laišką perskaičiau tris kartus. Elfai bijojo kalno, sakė, kad ten gyvena pabaisa, o kelias per jį ilgas ir status. Įdėjau laišką į stalčių ir pasakiau sau: „Kitais metais.“' },
+    { who: 'santa', text: 'Kūčių naktį žvaigždė nušvietė kalną. Mačiau žvakę jo lange ir stalą, padengtą dviem. Truktelėjau vadeles ir pasukau elnius kitur. Apsimečiau, kad nematau.' },
+    { who: 'santa', text: 'Kitais metais langas buvo tamsus. Ir dar kitais. Penkiasdešimt metų nešiojau tą gėdą ir niekam apie ją nepasakojau.' },
+    { who: 'narrator', text: 'Žvaigždės šviesa užgęsta iki švelnaus švytėjimo. Už ąžuolo sugirgžda sniegas.' },
+    { who: 'grinch', text: 'Vadinasi, dabar ir tu žinai. Aš nenorėjau dovanų. Norėjau tik, kad kas nors sustotų. Sudaužiau žvaigždę, nes norėjau, kad bent kartą ir jūs pabūtumėte be šviesos.' },
+    { who: 'grinch', text: 'Bet tu atėjai. Per mano ežerus, mišką, tiltus ir net į mano olą. Penkiasdešimt metų niekas taip toli neatėjo.' },
+    { who: 'player', text: `Aš ${state.player.name}. Atėjau dėl žvaigždės. Bet dabar suprantu, kad ne tik dėl jos.` },
+    { who: 'santa', text: 'Atleisk man. Aš turėjau sustoti tada. Ir turiu sustoti dabar.' },
+    { who: 'player', text: 'Ką darysime?', choices: [
+      { label: 'Pakviesti Grinčą į Kūčias', fn: () => ending(true) },
+      { label: 'Tiesiog uždegti žvaigždę', fn: () => ending(false) },
+    ] },
+  ]);
+}
+
+/* ========================= PABAIGOS ========================= */
+function ending(invite) {
+  state.paused = true; run = null; koj = null;
+  const el = $('scr-end');
+  el.innerHTML = `
+    <h1>${invite ? 'Šviesa ant Ledinio kalno' : 'Žvaigždė vėl dega'}</h1>
+    ${invite
+      ? `<p>Kelrodė žvaigždė vėl sužimba virš dirbtuvių. Bet pirmą kartą per šimtus metų jos spindulys pirmiausia nukrypsta į Ledinį kalną.</p>
+         <p>Prie Kūčių stalo atsiranda dar viena lėkštė. Grinčas ilgai tyli, paskui atsargiai paragauja kūčiukų. ${esc(state.player.name)} sėdi šalia, o Kalėdų Senelis pirmą kartą per penkiasdešimt metų žiūri Grinčui į akis.</p>
+         <p>Tą naktį rogės pakyla laiku. Pirmas sustojimas – ola ant kalno, kur lange dega žvakė.</p>`
+      : `<p>Kelrodė žvaigždė vėl sužimba, ir elniai pakyla į dangų. Kalėdos įvyksta visame pasaulyje.</p>
+         <p>Tik ant Ledinio kalno, mažos olos lange, iki ryto dega viena žvakė. Gal kitais metais?</p>
+         <p><i>Yra ir kita pabaiga. Pabandyk dar kartą.</i></p>`}
+    <div class="stats">
+      <div><b>${totalShards()}/12</b>šukių</div>
+      <div><b>${state.falls}</b>kritimų</div>
+      <div><b>${state.freezes}</b>kartų sušalai</div>
+    </div>
+    <div><button class="btn" id="btn-again">Žaisti iš naujo</button></div>`;
+  show('end'); updateHud();
+  $('btn-again').onclick = restartGame;
+}
+function freeze() {
+  state.freezes++; Sound.play('fall');
+  run = null; state.paused = true;
+  dialog([{ who: 'narrator', label: 'Sušalai!', text: 'Šiluma baigėsi, ir pirštai nebeklauso. Elniai parneša tave atgal prie laužo sušilti. Šios vietos kelią teks pradėti iš naujo, bet surinktos šukės lieka su tavimi.' }]);
+  show('hub'); state.selected = state.location; state.warmth = 100; renderHub(); updateHud();
+}
+function restartGame() {
+  Object.assign(state, { warmth: 100, freezes: 0, shards: {}, order: [], selected: null, location: null, paused: false, falls: 0, stocking: { inside: 0, shaken: false }, letters: {} });
+  LEVELS.forEach(l => delete l._seen);
+  show('hub'); renderHub();
+}
+
+/* ========================= NUSTATYMAI IR GARSAS ========================= */
+const PAL = { night: '#0a1022', gold: '#ffcf5a', aurora: '#62e6c4' };
+const SETTINGS = { music: 50, sfx: 70, palette: 'naktis' };
+try { Object.assign(SETTINGS, JSON.parse(localStorage.getItem('pz-settings') || '{}')); } catch (e) {}
+function saveSettings() { try { localStorage.setItem('pz-settings', JSON.stringify(SETTINGS)); } catch (e) {} }
+function applySettings() {
+  document.documentElement.dataset.palette = SETTINGS.palette;
+  const cs = getComputedStyle(document.documentElement);
+  for (const k of ['night', 'gold', 'aurora']) PAL[k] = cs.getPropertyValue('--' + k).trim() || PAL[k];
+  $('vol-music').value = SETTINGS.music; $('vol-music-o').textContent = SETTINGS.music + '%';
+  $('vol-sfx').value = SETTINGS.sfx; $('vol-sfx-o').textContent = SETTINGS.sfx + '%';
+  const r = $('pal-' + SETTINGS.palette); if (r) r.checked = true;
+  Sound.setVolumes();
+  if (state.scene === 'hub') drawHubMap();
+}
+$('vol-music').oninput = e => { SETTINGS.music = +e.target.value; applySettings(); saveSettings(); };
+$('vol-sfx').oninput = e => { SETTINGS.sfx = +e.target.value; applySettings(); saveSettings(); };
+$('vol-sfx').onchange = () => Sound.play('shard');
+document.querySelectorAll('input[name=pal]').forEach(r => r.onchange = () => { SETTINGS.palette = r.value; applySettings(); saveSettings(); });
+
+const Sound = {
+  ctx: null, music: null, sfx: null, nextNote: 0, step: 0,
+  init() {
+    if (this.ctx) { this.ctx.resume && this.ctx.resume(); return; }
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.music = this.ctx.createGain(); this.music.connect(this.ctx.destination);
+      this.sfx = this.ctx.createGain(); this.sfx.connect(this.ctx.destination);
+      this.setVolumes(); this.nextNote = this.ctx.currentTime + 0.2;
+    } catch (e) { this.ctx = null; }
+  },
+  setVolumes() { if (!this.ctx) return; this.music.gain.value = SETTINGS.music / 100 * 0.18; this.sfx.gain.value = SETTINGS.sfx / 100 * 0.5; },
+  tone(freq, t, dur, type, gainNode, vol = 1) {
+    const o = this.ctx.createOscillator(), gn = this.ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(gn); gn.connect(gainNode); o.start(t); o.stop(t + dur + 0.05);
+  },
+  MELODY: [0, 4, 7, 9, 7, 4, 2, 4, 0, -3, 0, 2, 4, 2, 0, -1],
+  tick() {
+    if (!this.ctx || SETTINGS.music === 0 || this.ctx.state !== 'running') return;
+    if (this.nextNote < this.ctx.currentTime) this.nextNote = this.ctx.currentTime + 0.05;
+    while (this.nextNote < this.ctx.currentTime + 0.3) {
+      const n = this.MELODY[this.step % this.MELODY.length], f = 440 * Math.pow(2, (n - 2) / 12);
+      this.tone(f, this.nextNote, 1.2, 'sine', this.music, 0.6);
+      if (this.step % 4 === 0) this.tone(f / 2, this.nextNote, 2.2, 'triangle', this.music, 0.35);
+      this.step++; this.nextNote += 0.48;
+    }
+  },
+  play(name) {
+    if (!this.ctx || SETTINGS.sfx === 0) return;
+    const t = this.ctx.currentTime;
+    if (name === 'step') this.tone(700 + Math.random() * 120, t, 0.05, 'triangle', this.sfx, 0.15);
+    if (name === 'slide') this.tone(1200, t, 0.25, 'sine', this.sfx, 0.12);
+    if (name === 'push') this.tone(220, t, 0.12, 'triangle', this.sfx, 0.3);
+    if (name === 'fill') [0, -5].forEach((n, i) => this.tone(260 * Math.pow(2, n / 12), t + i * 0.08, 0.2, 'sine', this.sfx, 0.4));
+    if (name === 'toggle') [0, 7].forEach((n, i) => this.tone(880 * Math.pow(2, n / 12), t + i * 0.05, 0.25, 'sine', this.sfx, 0.3));
+    if (name === 'hatch') [0, -3, -7].forEach((n, i) => this.tone(330 * Math.pow(2, n / 12), t + i * 0.08, 0.25, 'triangle', this.sfx, 0.35));
+    if (name === 'shard') [0, 4, 7, 12].forEach((n, i) => this.tone(660 * Math.pow(2, n / 12), t + i * 0.07, 0.4, 'sine', this.sfx, 0.5));
+    if (name === 'hit') { this.tone(140, t, 0.3, 'square', this.sfx, 0.3); this.tone(90, t + 0.05, 0.35, 'sine', this.sfx, 0.5); }
+    if (name === 'fall') [0, -3, -6, -9].forEach((n, i) => this.tone(400 * Math.pow(2, n / 12), t + i * 0.09, 0.2, 'triangle', this.sfx, 0.35));
+    if (name === 'shake') for (let i = 0; i < 10; i++) this.tone(1300 + Math.random() * 600, t + i * 0.13, 0.15, 'sine', this.sfx, 0.25);
+    if (name === 'alert') [0, 3, 6].forEach((n, i) => this.tone(300 * Math.pow(2, n / 12), t + i * 0.06, 0.15, 'square', this.sfx, 0.18));
+    if (name === 'wind') for (let i = 0; i < 6; i++) this.tone(180 + i * 40, t + i * 0.15, 0.6, 'sine', this.sfx, 0.12);
+    if (name === 'crack') [0, 5].forEach((n, i) => this.tone(1800 * Math.pow(2, n / 12), t + i * 0.05, 0.08, 'square', this.sfx, 0.12));
+    if (name === 'smash') { for (let i = 0; i < 5; i++) this.tone(2200 + Math.random() * 1500, t + i * 0.03, 0.12, 'triangle', this.sfx, 0.18); this.tone(120, t, 0.2, 'sine', this.sfx, 0.4); }
+    if (name === 'star') [0, 4, 7, 11, 14, 19].forEach((n, i) => this.tone(523 * Math.pow(2, n / 12), t + i * 0.12, 1.2, 'sine', this.sfx, 0.45));
+  },
+};
+
+/* ========================= VALDYMAS ========================= */
+const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
+addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (!$('shard').hidden) {
+    if (e.code === 'Enter' || e.code === 'Space') { if (document.activeElement && $('shard').contains(document.activeElement)) return; $('sh-next').click(); e.preventDefault(); }
+    else if (e.code === 'Escape') { $('sh-skip').click(); e.preventDefault(); }
+    else if (KEYMAP[e.code]) e.preventDefault();
+    return;
+  }
+  if (!$('dialog').hidden) {
+    if (e.code === 'Enter' || e.code === 'Space') { const b = document.activeElement; if (b && b.tagName === 'BUTTON' && $('dialog').contains(b)) return; $('dlg-acts').firstChild?.click(); e.preventDefault(); }
+    else if (e.code === 'Escape') { $('dlg-skip')?.click(); e.preventDefault(); }
+    else if (KEYMAP[e.code]) e.preventDefault();
+    return;
+  }
+  if (state.scene !== 'level') return;
+  if (KEYMAP[e.code]) { held.add(KEYMAP[e.code]); e.preventDefault(); }
+  else if (e.code === 'KeyR') restartLevel();
+  else if (e.code === 'Escape' && canLeave()) exitLevel();
+});
+addEventListener('keyup', e => { if (KEYMAP[e.code]) held.delete(KEYMAP[e.code]); });
+addEventListener('blur', () => { held.clear(); stick = null; });
+document.querySelectorAll('.dpad button').forEach(b => {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); held.add(b.dataset.d); b.setPointerCapture && b.setPointerCapture(e.pointerId); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => held.delete(b.dataset.d));
+});
+// Vilkimas pirštu ar pele per lauką veikia kaip vairalazdė
+let touch0 = null;
+cv.addEventListener('pointerdown', e => { touch0 = [e.clientX, e.clientY]; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!touch0) return; const dx = e.clientX - touch0[0], dy = e.clientY - touch0[1], l = Math.hypot(dx, dy); stick = l > 12 ? [dx / l, dy / l] : null; });
+for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, () => { touch0 = null; stick = null; });
+function restartLevel() { if (!run || state.paused) return; resetLevelMap(); addMinutes(CONFIG.restartPenalty, 'Pradedi iš naujo'); }
+$('btn-restart').onclick = restartLevel;
+$('btn-back').onclick = () => { if (!state.paused && canLeave()) exitLevel(); };
+document.addEventListener('visibilitychange', () => { if (document.hidden && ['hub', 'level', 'kojine'].includes(state.scene) && $('dialog').hidden && $('shard').hidden) { state.paused = true; dialog([{ who: 'narrator', label: 'Pauzė', text: 'Žaidimas sustabdytas.' }]); } });
+
+/* ---------- Pradžios ekrano fonas ---------- */
+function drawTitle(t) {
+  const c = $('title-cv'), q = c.getContext('2d');
+  if (c.width !== c.clientWidth || c.height !== c.clientHeight) { c.width = c.clientWidth || 900; c.height = c.clientHeight || 600; }
+  const W = c.width, H = c.height;
+  q.fillStyle = PAL.night; q.fillRect(0, 0, W, H);
+  for (let i = 0; i < 4; i++) {
+    q.beginPath(); q.moveTo(0, 0);
+    for (let x = 0; x <= W; x += 15) q.lineTo(x, H * 0.12 + i * 26 + Math.sin(x / 140 + t / 2200 + i) * 26);
+    q.lineTo(W, 0); q.closePath(); q.globalAlpha = 0.05 + i * 0.02; q.fillStyle = PAL.aurora; q.fill(); q.globalAlpha = 1;
+  }
+  for (let i = 0; i < 70; i++) { q.fillStyle = `rgba(255,255,255,${0.3 + 0.5 * Math.abs(Math.sin(t / 900 + i))})`; q.fillRect(hash(i, 1) * W, hash(i, 2) * H * 0.8, 1.6, 1.6); }
+  const hb = document.querySelector('.title-inner h1').getBoundingClientRect(), cb = c.getBoundingClientRect();
+  const cx = W * 0.5, cy = hb.height ? hb.top - cb.top + hb.height / 2 : H * 0.35;
+  const halo = q.createRadialGradient(cx, cy, 10, cx, cy, Math.min(W, 520) * 0.5);
+  halo.addColorStop(0, 'rgba(255,255,255,.07)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
+  q.fillStyle = halo; q.fillRect(0, 0, W, H);
+  const R = Math.min(W * 0.42, 300);
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2 + t / 6000, r = R + Math.sin(t / 700 + i) * 8;
+    q.save(); q.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.45); q.rotate(a * 2);
+    q.fillStyle = PAL.gold; q.shadowColor = PAL.gold; q.shadowBlur = 12; q.scale(1.5, 1.5);
+    q.beginPath(); q.moveTo(0, -7); q.lineTo(5, -1); q.lineTo(2, 6); q.lineTo(-4, 3); q.lineTo(-5, -3); q.fill(); q.restore();
+  }
+  q.fillStyle = '#c8d6ef'; q.globalAlpha = 0.9; q.beginPath(); q.moveTo(0, H);
+  for (let x = 0; x <= W; x += 30) q.lineTo(x, H - 60 - Math.sin(x / 140) * 18);
+  q.lineTo(W, H); q.fill(); q.globalAlpha = 1;
+}
+
+/* ========================= CIKLAS ========================= */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (state.scene === 'title') drawTitle(now);
+  Sound.tick();
+  update(dt);
+  if (state.scene === 'kojine' && !state.paused) updateKojine(dt);
+  else if (state.scene === 'kojine') { if (koj) koj.t += dt; }
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+updateHud();
+applySettings();
+
+window.PavogtaZvaigzde = { CONFIG, LORE, SHARDS, LEVELS, ISLANDS, Trikdziai, state, api, SETTINGS, Sound };
+</script>
